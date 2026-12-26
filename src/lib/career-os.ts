@@ -1,8 +1,9 @@
-/* Career OS content model — add new stories, writing, and chapters here. */
+/* Career OS content model. Add new stories, writing, and chapters here. */
 
-export const CONTENT_MAX_PX = 720;
+export const CONTENT_MAX_PX = 1080;
 export const GITHUB_PROFILE = "https://github.com/FOFMAKER";
 export const PARKR_APP_STORE = "https://apps.apple.com/us/app/park-r/id6795870269";
+export const UPDATED_STAMP = "Updated Dec 2026";
 
 /** Public path to the résumé PDF. Keep null until `public/resume.pdf` exists. */
 export const RESUME_HREF: string | null = null;
@@ -28,8 +29,9 @@ export const PARKR = {
   href: PARKR_APP_STORE,
   name: "Park'r",
   line: "Turn a parking garage into a live product.",
+  kicker: "Live on the App Store",
   problem:
-    "Occupancy is usually a guess. Drivers circle. Operators don’t see the lot until someone complains.",
+    "Occupancy is usually a guess. Drivers circle. Operators don't see the lot until someone complains.",
   shipped:
     "The iOS app is live on the App Store: scan a floor QR, tap I just parked, remember the floor, tap I am leaving. The live count updates for everyone.",
   next: "The next layer is parking intelligence: read a city block the way a driver actually reads it. If occupancy is expressed as a confidence signal instead of a number, people will trust it enough to change route.",
@@ -39,12 +41,12 @@ export const PARKR = {
       "I just parked",
       "The live count updates for everyone. When the lot is full, the surface says so.",
     ],
-    ["Remember the floor", "Floor, spot, optional note — so the car is findable on the way back."],
+    ["Remember the floor", "Floor, spot, optional note, so the car is findable on the way back."],
     ["I am leaving", "Count drops. The space is free for the next driver."],
   ] as [string, string][],
   owned:
     "I own the loop end to end: driver, occupancy, floor memory, and a PIN-gated admin for lots, capacity, QR, and the event log.",
-  note: "Counts come from drivers and may not be exact. That’s the product, not a bug to hide.",
+  note: "Counts come from drivers and may not be exact. That's the product, not a bug to hide.",
   tags: ["Next.js", "SwiftUI", "Supabase", "Realtime", "QR"],
 };
 
@@ -87,7 +89,7 @@ export const JOURNEY: [string, string][] = [
     "Operational workflows are the real product surface inside a company.",
   ],
   [
-    "Application Development Specialty — Experienced",
+    "Application Development Specialty (Experienced)",
     "Building it yourself changes what you are willing to propose.",
   ],
   ["Product design and product building", "Design and delivery are one loop, not a handoff."],
@@ -145,3 +147,29 @@ export const BOOK: Chapter[] = [
     body: ["Draft chapter. What enterprise scale teaches about defaults, patience, and proof."],
   },
 ];
+
+export const WORK = [
+  {
+    date: "2025 to now",
+    company: "IBM",
+    rows: [
+      ["Designing enterprise experiences that make complex systems feel obvious", "Product · UX"],
+      ["Turning operational workflows into products people actually finish", "Enterprise"],
+      ["Pairing AI into real customer problems, not demos", "AI · HCD"],
+    ],
+  },
+  {
+    date: "2025 to now",
+    company: "Park'r",
+    rows: [
+      ["QR occupancy product: I just parked / I am leaving, live count", "Product"],
+      ["Floor + spot memory so drivers can find the car", "iOS · UX"],
+      ["Admin surface for lots, capacity, and event log", "Systems"],
+    ],
+  },
+] as const;
+
+export const BRAND =
+  "I design enterprise experiences that transform complex technology into intuitive products people enjoy using.";
+
+export const HERO_LINE = "iOS apps, Grok Bots, and smart-home tools crafted in Austin.";
