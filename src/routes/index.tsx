@@ -1,21 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Command } from "cmdk";
-import {
-  Github,
-  Mail,
-  ArrowDownToLine,
-  Moon,
-  Sun,
-  Volume2,
-  VolumeX,
-  SquareTerminal,
-} from "lucide-react";
+import { Github, Mail, ArrowDownToLine, Volume2, VolumeX, SquareTerminal } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { FolioMain, SectionLabel, SiteHeader } from "@/components/folio";
 import { SoccerPlayground } from "@/components/SoccerPlayground";
+import { useFolioTheme } from "@/hooks/use-folio-theme";
 import {
   BOOK,
-  CONTENT_MAX_PX,
   GITHUB_PROFILE,
   JOURNEY,
   PARKR,
@@ -58,38 +50,6 @@ function chicagoStamp(d = new Date()) {
     footer: `${t} ${zone} in Chicago`,
     caption: `it's ${t.toLowerCase()} in chicago.`,
   };
-}
-
-function AnimatedName({ text }: { text: string }) {
-  return (
-    <h1
-      aria-label={text}
-      className="group text-[18px] font-semibold leading-none tracking-[-0.02em]"
-    >
-      <span aria-hidden="true" className="flex">
-        {text.split("").map((ch, i) => (
-          <span key={i} className="relative block h-[20px] overflow-hidden">
-            <span
-              className="block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full"
-              style={{ transitionDelay: `${i * 18}ms` }}
-            >
-              <span className="block h-[20px] leading-[20px]">{ch === " " ? "\u00A0" : ch}</span>
-              <span className="block h-[20px] leading-[20px]">{ch === " " ? "\u00A0" : ch}</span>
-            </span>
-          </span>
-        ))}
-      </span>
-    </h1>
-  );
-}
-
-function SectionLabel({ label, id }: { label: string; id: string }) {
-  return (
-    <div id={id} className="flex items-center gap-3 scroll-mt-16 pt-14">
-      <span className="font-mono text-[12px] tracking-[0.08em] text-muted-ink">## {label}</span>
-      <span className="h-px flex-1 bg-line" />
-    </div>
-  );
 }
 
 function AppStoreBadge({ href }: { href: string }) {
@@ -135,6 +95,7 @@ const WORK = [
 
 const COMMANDS = [
   { cmd: "whoami", out: "Fabrice Fidel — Product Designer, Product Builder", target: null },
+  { cmd: "bots", out: "→ HomePilot · Kilo · BusySignal", target: "bots" },
   { cmd: "work", out: "→ 2 roles · IBM, Park'r", target: "work" },
   { cmd: "now", out: "→ Park'r is live on the App Store", target: "now" },
   { cmd: "parkr", out: "→ scan → parked → find the car", target: "product" },
@@ -160,7 +121,8 @@ const PALETTE_JUMPS: [string, string][] = [
 ];
 
 function Index() {
-  const [light, setLight] = useState(false);
+  const { light, setLight } = useFolioTheme();
+  const navigate = useNavigate();
   const [muted, setMuted] = useState(true);
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState<string>("whoami");
@@ -172,45 +134,44 @@ function Index() {
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    const stored = typeof localStorage !== "undefined" ? localStorage.getItem("folio-theme") : null;
-    if (stored === "light") setLight(true);
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("light", light);
-    localStorage.setItem("folio-theme", light ? "light" : "dark");
-  }, [light]);
-
-  useEffect(() => {
     const tick = () => setStamp(chicagoStamp());
     tick();
     const i = setInterval(tick, 1000 * 20);
     return () => clearInterval(i);
   }, []);
 
-  const run = useCallback((cmd: string) => {
-    const entry = COMMANDS.find((c) => c.cmd === cmd);
-    if (!entry) return;
-    setActive(cmd);
-    if (timer.current) clearInterval(timer.current);
-    setTyped("");
-    setOutput("");
-    let i = 0;
-    timer.current = setInterval(() => {
-      i += 1;
-      setTyped(cmd.slice(0, i));
-      if (i >= cmd.length) {
-        if (timer.current) clearInterval(timer.current);
-        setOutput(entry.out);
-        if (cmd === "theme") setLight((v) => !v);
-        if (entry.target) {
-          setTimeout(() => {
-            document.getElementById(entry.target!)?.scrollIntoView({ behavior: "smooth" });
-          }, 220);
+  const run = useCallback(
+    (cmd: string) => {
+      const entry = COMMANDS.find((c) => c.cmd === cmd);
+      if (!entry) return;
+      setActive(cmd);
+      if (timer.current) clearInterval(timer.current);
+      setTyped("");
+      setOutput("");
+      let i = 0;
+      timer.current = setInterval(() => {
+        i += 1;
+        setTyped(cmd.slice(0, i));
+        if (i >= cmd.length) {
+          if (timer.current) clearInterval(timer.current);
+          setOutput(entry.out);
+          if (cmd === "theme") setLight((v) => !v);
+          if (cmd === "bots") {
+            setTimeout(() => {
+              void navigate({ to: "/bots" });
+            }, 220);
+            return;
+          }
+          if (entry.target) {
+            setTimeout(() => {
+              document.getElementById(entry.target!)?.scrollIntoView({ behavior: "smooth" });
+            }, 220);
+          }
         }
-      }
-    }, 45);
-  }, []);
+      }, 45);
+    },
+    [navigate, setLight],
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -233,62 +194,31 @@ function Index() {
   const currentChapter = BOOK.find((c) => c.id === chapter) ?? BOOK[0]!;
 
   return (
-    <main
-      className="mx-auto w-full min-w-0 px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-12 sm:px-8 sm:pt-24"
-      style={{ maxWidth: CONTENT_MAX_PX }}
-    >
-      <header className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface">
-            <div className="h-4 w-4 rounded-[3px] border border-ink/70">
-              <div className="m-[3px] h-1.5 w-1.5 rounded-[1px] bg-ink/80" />
-            </div>
-          </div>
-          <div className="min-w-0">
-            <AnimatedName text="Fabrice Fidel" />
-            <p className="mt-1.5 text-[13px] leading-[18px] text-muted-ink">
-              Product Designer · Product Builder · Technical Innovator
-            </p>
-            <p className="mt-1.5 font-mono text-[12px] leading-none text-muted-ink">
-              Updated Sep 2026
-            </p>
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-0.5">
-          {RESUME_HREF && (
-            <a
-              href={RESUME_HREF}
-              aria-label="Download résumé"
-              className="icon-btn hidden items-center gap-1 rounded-md bg-surface px-2 py-1.5 font-mono text-[12px] sm:flex"
+    <FolioMain>
+      <SiteHeader
+        light={light}
+        onToggleTheme={() => setLight((v) => !v)}
+        actions={
+          <>
+            <button
+              onClick={() => setOpen(true)}
+              aria-label="Open command menu"
+              className="icon-btn rounded-md bg-surface px-2.5 py-1.5 font-mono text-[12px]"
             >
-              résumé <ArrowDownToLine size={11} />
-            </a>
-          )}
-          <button
-            onClick={() => setOpen(true)}
-            aria-label="Open command menu"
-            className="icon-btn rounded-md bg-surface px-2.5 py-1.5 font-mono text-[12px]"
-          >
-            <SquareTerminal size={14} className="hidden coarse:inline" aria-hidden="true" />
-            <span className="coarse:hidden">⌘K</span>
-          </button>
-          <button
-            onClick={() => setMuted((v) => !v)}
-            aria-label={muted ? "Unmute" : "Mute"}
-            aria-pressed={muted}
-            className="icon-btn rounded-md p-1.5 aria-pressed:text-muted-ink"
-          >
-            {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-          </button>
-          <button
-            onClick={() => setLight((v) => !v)}
-            aria-label="Toggle theme"
-            className="icon-btn rounded-md p-1.5"
-          >
-            {light ? <Sun size={14} /> : <Moon size={14} />}
-          </button>
-        </div>
-      </header>
+              <SquareTerminal size={14} className="hidden coarse:inline" aria-hidden="true" />
+              <span className="coarse:hidden">⌘K</span>
+            </button>
+            <button
+              onClick={() => setMuted((v) => !v)}
+              aria-label={muted ? "Unmute" : "Mute"}
+              aria-pressed={muted}
+              className="icon-btn rounded-md p-1.5 aria-pressed:text-muted-ink"
+            >
+              {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+            </button>
+          </>
+        }
+      />
 
       <section className="mt-12 space-y-5 text-[15px] leading-6">
         <p>{BRAND}</p>
@@ -302,7 +232,11 @@ function Index() {
             Park'r
           </a>
           , a live parking product that turns a QR scan into occupancy, floor memory, and a way back
-          to your car. Say hi on{" "}
+          to your car, plus public{" "}
+          <Link to="/bots" className="link-underline">
+            Grok Bots
+          </Link>
+          . Say hi on{" "}
           <a href={GITHUB_PROFILE} target="_blank" rel="noreferrer" className="link-underline">
             GitHub
           </a>{" "}
@@ -712,6 +646,16 @@ function Index() {
               heading="actions"
               className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted-ink"
             >
+              <Command.Item
+                value="Open bots"
+                onSelect={() => {
+                  setOpen(false);
+                  void navigate({ to: "/bots" });
+                }}
+                className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
+              >
+                Open bots
+              </Command.Item>
               {STORIES.map((s) => (
                 <Command.Item
                   key={s.id}
@@ -749,6 +693,6 @@ function Index() {
           </Command.List>
         </div>
       </Command.Dialog>
-    </main>
+    </FolioMain>
   );
 }

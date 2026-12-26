@@ -1,0 +1,124 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import { ArrowDownToLine, Moon, Sun } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { CONTENT_MAX_PX, RESUME_HREF } from "@/lib/career-os";
+
+export function FolioMain({ children }: { children: ReactNode }) {
+  return (
+    <main
+      className="mx-auto w-full min-w-0 px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-12 sm:px-8 sm:pt-24"
+      style={{ maxWidth: CONTENT_MAX_PX }}
+    >
+      {children}
+    </main>
+  );
+}
+
+export function AnimatedName({ text }: { text: string }) {
+  return (
+    <h1
+      aria-label={text}
+      className="group text-[18px] font-semibold leading-none tracking-[-0.02em]"
+    >
+      <span aria-hidden="true" className="flex">
+        {text.split("").map((ch, i) => (
+          <span key={i} className="relative block h-[20px] overflow-hidden">
+            <span
+              className="block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full"
+              style={{ transitionDelay: `${i * 18}ms` }}
+            >
+              <span className="block h-[20px] leading-[20px]">{ch === " " ? "\u00A0" : ch}</span>
+              <span className="block h-[20px] leading-[20px]">{ch === " " ? "\u00A0" : ch}</span>
+            </span>
+          </span>
+        ))}
+      </span>
+    </h1>
+  );
+}
+
+export function SectionLabel({ label, id }: { label: string; id: string }) {
+  return (
+    <div id={id} className="flex items-center gap-3 scroll-mt-16 pt-14">
+      <span className="font-mono text-[12px] tracking-[0.08em] text-muted-ink">## {label}</span>
+      <span className="h-px flex-1 bg-line" />
+    </div>
+  );
+}
+
+export function SiteHeader({
+  light,
+  onToggleTheme,
+  actions,
+}: {
+  light: boolean;
+  onToggleTheme: () => void;
+  actions?: ReactNode;
+}) {
+  return (
+    <header className="flex items-start justify-between gap-3">
+      <div className="flex min-w-0 items-start gap-3">
+        <Link
+          to="/"
+          aria-label="Fabrice Fidel, home"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface no-underline"
+        >
+          <div className="h-4 w-4 rounded-[3px] border border-ink/70">
+            <div className="m-[3px] h-1.5 w-1.5 rounded-[1px] bg-ink/80" />
+          </div>
+        </Link>
+        <div className="min-w-0">
+          <Link to="/" className="inline-block text-ink no-underline">
+            <AnimatedName text="Fabrice Fidel" />
+          </Link>
+          <p className="mt-1.5 text-[13px] leading-[18px] text-muted-ink">
+            Product Designer · Product Builder · Technical Innovator
+          </p>
+          <p className="mt-1.5 font-mono text-[12px] leading-none text-muted-ink">
+            Updated Sep 2026
+          </p>
+          <nav aria-label="Site" className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <NavLink to="/" label="home" />
+            <NavLink to="/bots" label="bots" />
+          </nav>
+        </div>
+      </div>
+      <div className="flex shrink-0 items-center gap-0.5">
+        {RESUME_HREF && (
+          <a
+            href={RESUME_HREF}
+            aria-label="Download résumé"
+            className="icon-btn hidden items-center gap-1 rounded-md bg-surface px-2 py-1.5 font-mono text-[12px] sm:flex"
+          >
+            résumé <ArrowDownToLine size={11} />
+          </a>
+        )}
+        {actions}
+        <button
+          onClick={onToggleTheme}
+          aria-label="Toggle theme"
+          className="icon-btn rounded-md p-1.5"
+        >
+          {light ? <Sun size={14} /> : <Moon size={14} />}
+        </button>
+      </div>
+    </header>
+  );
+}
+
+function NavLink({ to, label }: { to: "/" | "/bots"; label: string }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const active = pathname === to;
+  return (
+    <Link
+      to={to}
+      aria-current={active ? "page" : undefined}
+      className={`inline-flex items-center font-mono text-[12px] leading-none no-underline transition-colors hover:text-ink coarse:min-h-9 ${
+        active ? "text-ink" : "text-muted-ink"
+      }`}
+    >
+      {label}
+    </Link>
+  );
+}
