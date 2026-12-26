@@ -34,11 +34,19 @@ export const BOTS: Bot[] = [
     name: "BusySignal",
     description:
       "Personal home network operations engineer for UniFi networks. Read-only monitoring, layer-by-layer Wi-Fi and WAN diagnostics, daily health and hygiene checks, and approval-gated remediation steps.",
-    href: null,
+    href: "https://x.ai/bot/zfupvzSQnURW-YdnW781u",
     tags: ["UniFi", "Wi-Fi", "Networks"],
   },
 ];
 
 export function isLiveBot(bot: Bot): bot is Bot & { href: string } {
   return typeof bot.href === "string" && bot.href.length > 0;
+}
+
+export function formatBotNames(bots: Bot[]): string {
+  const names = bots.map((b) => b.name);
+  if (names.length === 0) return "";
+  if (names.length === 1) return names[0] ?? "";
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
 }

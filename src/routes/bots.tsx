@@ -3,7 +3,7 @@ import { ArrowDownToLine, Github, Mail } from "lucide-react";
 
 import { FolioMain, SectionLabel, SiteHeader } from "@/components/folio";
 import { useFolioTheme } from "@/hooks/use-folio-theme";
-import { BOTS, isLiveBot, X_HANDLE, X_PROFILE } from "@/lib/bots";
+import { BOTS, formatBotNames, isLiveBot, X_HANDLE, X_PROFILE } from "@/lib/bots";
 import { GITHUB_PROFILE, RESUME_HREF } from "@/lib/career-os";
 
 const TITLE = "Bots · Fabrice Fidel";
@@ -26,6 +26,8 @@ export const Route = createFileRoute("/bots")({
 
 function BotsPage() {
   const { light, setLight } = useFolioTheme();
+  const live = BOTS.filter(isLiveBot);
+  const soon = BOTS.filter((b) => !isLiveBot(b));
 
   return (
     <FolioMain>
@@ -37,11 +39,17 @@ function BotsPage() {
           <a href={X_PROFILE} target="_blank" rel="noreferrer" className="link-underline">
             @{X_HANDLE}
           </a>
-          . HomePilot and Kilo are live on x.ai. BusySignal is coming soon.
+          .
+          {live.length > 0
+            ? ` ${formatBotNames(live)} ${live.length === 1 ? "is" : "are"} live on x.ai.`
+            : ""}
+          {soon.length > 0
+            ? ` ${formatBotNames(soon)} ${soon.length === 1 ? "is" : "are"} coming soon.`
+            : ""}
         </p>
         <p className="text-muted-ink">
-          Each bot is a specialist. Open a live one in a new tab, or check back when the next share
-          link is exported.
+          Each bot is a specialist. Open a live one in a new tab
+          {soon.length > 0 ? ", or check back when the next share link is exported." : "."}
         </p>
       </section>
 
