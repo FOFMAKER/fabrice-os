@@ -1,4 +1,4 @@
-const photo=$('#photo'),screenEl=$('#screen'),glow=$('#glow'),info=$('#info'),walk=$('#walk'),turn=$('#turn'),canvas=$('canvas'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+const photo=$('#photo'),screenEl=$('#screen'),glow=$('#glow'),info=$('#info'),walk=$('#walk'),turn=$('#turn'),canvas=$('canvas'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,embedded='embed' in document.documentElement.dataset
 const projects=[
 ['ParkPulse','Parking · Next.js & Supabase','Where should I look for a spot?','I designed a way for drivers to report arrivals and departures by scanning a QR code at the elevator. Each check-in updates the floor’s estimated occupancy.','Drivers can save their floor for the return trip. The dashboard shows building-wide activity and keeps an event log.'],
 ['That’s My Fit','Personal styling · iOS & AI','What can I wear today?','I’m building a stylist around the clothes you already own. Quick Scan identifies several items at once and lets you correct the results before saving them.','Choose an occasion or start with one favorite piece. The app makes outfit suggestions and explains why the pieces work together.'],
@@ -132,11 +132,16 @@ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);move(k,.085);keys.add(k)}
 el.onlostpointercapture=()=>keys.delete(k)
 })
 const main=$('main')
-main.onpointerdown=e=>{if(e.target.closest('button,#screen'))return;drag=[e.clientX,e.clientY,center,yaw,tilt];main.setPointerCapture(e.pointerId);scene.style.transition='none'}
+function parentScroll(dy){if(!embedded||document.fullscreenElement||!dy)return;try{parent.scrollBy(0,dy)}catch{}}
+main.onpointerdown=e=>{if(e.target.closest('button,#screen'))return;const wait=embedded&&e.pointerType!=='mouse'&&!document.fullscreenElement;drag=[e.clientX,e.clientY,center,yaw,tilt,wait?'pending':'drag'];if(!wait){main.setPointerCapture(e.pointerId);scene.style.transition='none'}}
 main.onpointermove=e=>{if(!drag)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1]
+if(drag[5]==='pending'){if(Math.hypot(dx,dy)<10)return;drag[5]=Math.abs(dy)>Math.abs(dx)?'scroll':'drag';main.setPointerCapture(e.pointerId);if(drag[5]==='drag')scene.style.transition='none';else {parentScroll(-dy);drag[0]=e.clientX;drag[1]=e.clientY}return}
+if(drag[5]==='scroll'){parentScroll(-dy);drag[0]=e.clientX;drag[1]=e.clientY;return}
 if(view==='360°'){yaw=drag[3]-dx/Math.max(260,innerWidth*.48);tilt=clamp(drag[4]+dy/innerHeight,-.35,.48);dirty=true}
 else if(view!=='Desk'){center=drag[2]-dx/width;layout()}}
 main.onlostpointercapture=()=>{drag=null;scene.style.transition=''}
+main.onpointerup=main.onpointercancel=()=>{if(drag&&drag[5]!=='drag'){drag=null;scene.style.transition=''}}
+if(embedded)addEventListener('wheel',e=>{if(document.fullscreenElement||e.target.closest&&e.target.closest('aside'))return;let dy=e.deltaY;if(e.deltaMode===1)dy*=16;if(e.deltaMode===2)dy*=innerHeight;e.preventDefault();parentScroll(dy)},{passive:false})
 onkeydown=e=>{if(e.key==='Escape'){if(section)openPanel();else visit('Room');return}
 if(e.target.tagName==='INPUT'||section)return
 let k=e.key.toLowerCase()

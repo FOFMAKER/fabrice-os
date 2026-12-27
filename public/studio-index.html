@@ -1,4 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Studio 01 · Interactive Listening Room</title>
+<script>if(window!==window.parent||new URLSearchParams(location.search).has('embed'))document.documentElement.dataset.embed=''</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#071025;color:white;font:14px Arial,sans-serif;overflow:hidden}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 15px;border-radius:30px;transition:.25s}button:hover{background:#ffffff25}svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 main,body:after{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab}body:after{content:'';pointer-events:none;background:linear-gradient(#02091e85,transparent 22%,transparent 69%,#030919c9);z-index:1}
@@ -47,6 +48,7 @@ input[type=checkbox]{width:20px;height:20px}#tracks{margin-bottom:6px}#tracks bu
 @media(max-width:345px){#full{display:none}}
 @media(max-height:530px){header{top:9px}footer{bottom:8px}#hint,#turn{display:none}aside,body[data-view=Desk] aside{bottom:68px;max-height:calc(100dvh - 130px);transform:none;left:auto;right:3%}#walk{bottom:75px}}
 @media(max-width:380px){strong svg{display:none}}
+html[data-embed] header strong a[href="/"]{display:none!important}
 </style>
 <main><div id=bg></div><div id=scene><img src=studio-room.webp id=photo alt="Ice-blue studio with an Apple display and glowing circular ceiling"><div id=glow></div><div id=screen hidden><div id=desktop><small>STUDIO 01　 /　 FABRICE</small><h1>My projects</h1><div class=cards></div></div></div></div>
 <canvas hidden aria-label="360 degree studio panorama"></canvas><div id=markers></div></main>

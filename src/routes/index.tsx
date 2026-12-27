@@ -1,10 +1,9 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Command } from "cmdk";
 import { Github, Mail, ArrowDownToLine, Volume2, VolumeX, SquareTerminal } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { FolioMain, SectionLabel, SiteHeader } from "@/components/folio";
-import { SoccerPlayground } from "@/components/SoccerPlayground";
 import { useFolioTheme } from "@/hooks/use-folio-theme";
 import {
   BOOK,
@@ -111,6 +110,7 @@ const COMMANDS = [
 ] as const;
 
 const PALETTE_JUMPS: [string, string][] = [
+  ["Jump to studio", "studio"],
   ["Jump to work", "work"],
   ["Jump to Park'r", "product"],
   ["Jump to product stories", "stories"],
@@ -124,6 +124,7 @@ const PALETTE_JUMPS: [string, string][] = [
 function Index() {
   const { light, setLight } = useFolioTheme();
   const navigate = useNavigate();
+  const locationHash = useRouterState({ select: (s) => s.location.hash });
   const [muted, setMuted] = useState(true);
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState<string>("whoami");
@@ -159,7 +160,7 @@ function Index() {
           if (cmd === "theme") setLight((v) => !v);
           if (cmd === "studio") {
             setTimeout(() => {
-              void navigate({ to: "/studio" });
+              void navigate({ to: "/", hash: "studio" });
             }, 220);
             return;
           }
@@ -192,8 +193,22 @@ function Index() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  useEffect(() => {
+    if (locationHash.replace(/^#/, "") !== "studio") return;
+    const node = document.getElementById("studio");
+    if (!node) return;
+    const frame = requestAnimationFrame(() => {
+      node.scrollIntoView({ behavior: "smooth" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [locationHash]);
+
   const jump = (id: string) => {
     setOpen(false);
+    if (id === "studio") {
+      void navigate({ to: "/", hash: "studio" });
+      return;
+    }
     setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 60);
   };
 
@@ -201,515 +216,523 @@ function Index() {
   const currentChapter = BOOK.find((c) => c.id === chapter) ?? BOOK[0]!;
 
   return (
-    <FolioMain>
-      <SiteHeader
-        light={light}
-        onToggleTheme={() => setLight((v) => !v)}
-        actions={
-          <>
-            <button
-              onClick={() => setOpen(true)}
-              aria-label="Open command menu"
-              className="icon-btn rounded-md bg-surface px-2.5 py-1.5 font-mono text-[12px]"
-            >
-              <SquareTerminal size={14} className="hidden coarse:inline" aria-hidden="true" />
-              <span className="coarse:hidden">⌘K</span>
-            </button>
-            <button
-              onClick={() => setMuted((v) => !v)}
-              aria-label={muted ? "Unmute" : "Mute"}
-              aria-pressed={muted}
-              className="icon-btn rounded-md p-1.5 aria-pressed:text-muted-ink"
-            >
-              {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-            </button>
-          </>
-        }
-      />
+    <>
+      <FolioMain className="pb-0">
+        <SiteHeader
+          light={light}
+          onToggleTheme={() => setLight((v) => !v)}
+          actions={
+            <>
+              <button
+                onClick={() => setOpen(true)}
+                aria-label="Open command menu"
+                className="icon-btn rounded-md bg-surface px-2.5 py-1.5 font-mono text-[12px]"
+              >
+                <SquareTerminal size={14} className="hidden coarse:inline" aria-hidden="true" />
+                <span className="coarse:hidden">⌘K</span>
+              </button>
+              <button
+                onClick={() => setMuted((v) => !v)}
+                aria-label={muted ? "Unmute" : "Mute"}
+                aria-pressed={muted}
+                className="icon-btn rounded-md p-1.5 aria-pressed:text-muted-ink"
+              >
+                {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+              </button>
+            </>
+          }
+        />
 
-      <section className="mt-12 space-y-5 text-[15px] leading-6">
-        <p>{BRAND}</p>
-        <p className="text-muted-ink">
-          Combining enterprise technology, AI, and human-centered design to solve real customer
-          problems.
-        </p>
-        <p className="text-muted-ink">
-          In the open I’m shipping{" "}
-          <a href="#product" className="link-underline">
-            Park'r
-          </a>
-          , a live parking product that turns a QR scan into occupancy, floor memory, and a way back
-          to your car, plus public{" "}
-          <Link to="/bots" className="link-underline">
-            Grok Bots
-          </Link>
-          . Say hi on{" "}
-          <a href={GITHUB_PROFILE} target="_blank" rel="noreferrer" className="link-underline">
-            GitHub
-          </a>{" "}
-          or{" "}
-          <a href="mailto:febreazy@gmail.com" className="link-underline">
-            email
-          </a>
-          .
-        </p>
-      </section>
-
-      <section className="mt-12 overflow-hidden rounded-xl border border-line bg-surface/60">
-        <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-          <span className="flex gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-          </span>
-          <span className="ml-2 font-mono text-[12px] text-muted-ink">fabrice@folio ~</span>
-        </div>
-        <div className="min-h-[92px] space-y-3 px-4 py-4 font-mono text-[13px] leading-[18px]">
-          <p>
-            <span className="text-action">~ %</span> <span className="text-ink">{typed}</span>
-            <span className="ml-0.5 inline-block h-[13px] w-[6px] translate-y-[2px] animate-pulse bg-ink/70" />
+        <section className="mt-12 space-y-5 text-[15px] leading-6">
+          <p>{BRAND}</p>
+          <p className="text-muted-ink">
+            Combining enterprise technology, AI, and human-centered design to solve real customer
+            problems.
           </p>
-          {output && <p className="text-muted-ink">{output}</p>}
-        </div>
-        <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3">
-          <span className="w-full font-mono text-[12px] text-muted-ink">click a command ↓</span>
-          {COMMANDS.map((c) => (
-            <button
-              key={c.cmd}
-              onClick={() => run(c.cmd)}
-              aria-label={`Run ${c.cmd}`}
-              className={`chip ${active === c.cmd ? "border-ink/40 text-ink" : ""}`}
-            >
-              {c.cmd}
-            </button>
-          ))}
-        </div>
-      </section>
+          <p className="text-muted-ink">
+            In the open I’m shipping{" "}
+            <a href="#product" className="link-underline">
+              Park'r
+            </a>
+            , a live parking product that turns a QR scan into occupancy, floor memory, and a way
+            back to your car, plus public{" "}
+            <Link to="/bots" className="link-underline">
+              Grok Bots
+            </Link>
+            . Say hi on{" "}
+            <a href={GITHUB_PROFILE} target="_blank" rel="noreferrer" className="link-underline">
+              GitHub
+            </a>{" "}
+            or{" "}
+            <a href="mailto:febreazy@gmail.com" className="link-underline">
+              email
+            </a>
+            .
+          </p>
+        </section>
 
-      <SectionLabel label="NOW" id="now" />
-      <div className="mt-5 text-[15px] leading-6 text-muted-ink">
-        <span className="text-ink">Park'r is live on the App Store.</span> Scan → parked → find the
-        car. Next: occupancy as a confidence signal, and updates to the live occupancy surface.
-      </div>
+        <section className="mt-12 overflow-hidden rounded-xl border border-line bg-surface/60">
+          <div className="flex items-center gap-2 border-b border-line px-4 py-3">
+            <span className="flex gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+            </span>
+            <span className="ml-2 font-mono text-[12px] text-muted-ink">fabrice@folio ~</span>
+          </div>
+          <div className="min-h-[92px] space-y-3 px-4 py-4 font-mono text-[13px] leading-[18px]">
+            <p>
+              <span className="text-action">~ %</span> <span className="text-ink">{typed}</span>
+              <span className="ml-0.5 inline-block h-[13px] w-[6px] translate-y-[2px] animate-pulse bg-ink/70" />
+            </p>
+            {output && <p className="text-muted-ink">{output}</p>}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3">
+            <span className="w-full font-mono text-[12px] text-muted-ink">click a command ↓</span>
+            {COMMANDS.map((c) => (
+              <button
+                key={c.cmd}
+                onClick={() => run(c.cmd)}
+                aria-label={`Run ${c.cmd}`}
+                className={`chip ${active === c.cmd ? "border-ink/40 text-ink" : ""}`}
+              >
+                {c.cmd}
+              </button>
+            ))}
+          </div>
+        </section>
 
-      <SectionLabel label="WORK" id="work" />
-      <div className="mt-6 space-y-8">
-        {WORK.map((job, idx) => (
-          <div key={job.company} className={idx > 0 ? "dotted-rule pt-8" : ""}>
-            <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
-              <span className="w-auto shrink-0 font-mono text-[12px] leading-6 text-muted-ink sm:w-[88px]">
-                {job.date}
-              </span>
-              <div className="min-w-0 flex-1">
-                <h3 className="grow-underline inline-block cursor-default text-[15px] font-medium leading-6">
-                  {job.company}
-                </h3>
-                <ul className="mt-4 space-y-3">
-                  {job.rows.map(([text, tag]) => (
-                    <li
-                      key={text}
-                      className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-4"
-                    >
-                      <span className="text-[15px] leading-6 sm:flex-1">{text}</span>
-                      <span className="font-mono text-[12px] text-muted-ink sm:shrink-0">
-                        {tag}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+        <SectionLabel label="NOW" id="now" />
+        <div className="mt-5 text-[15px] leading-6 text-muted-ink">
+          <span className="text-ink">Park'r is live on the App Store.</span> Scan → parked → find
+          the car. Next: occupancy as a confidence signal, and updates to the live occupancy
+          surface.
+        </div>
+
+        <SectionLabel label="WORK" id="work" />
+        <div className="mt-6 space-y-8">
+          {WORK.map((job, idx) => (
+            <div key={job.company} className={idx > 0 ? "dotted-rule pt-8" : ""}>
+              <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
+                <span className="w-auto shrink-0 font-mono text-[12px] leading-6 text-muted-ink sm:w-[88px]">
+                  {job.date}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="grow-underline inline-block cursor-default text-[15px] font-medium leading-6">
+                    {job.company}
+                  </h3>
+                  <ul className="mt-4 space-y-3">
+                    {job.rows.map(([text, tag]) => (
+                      <li
+                        key={text}
+                        className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-4"
+                      >
+                        <span className="text-[15px] leading-6 sm:flex-1">{text}</span>
+                        <span className="font-mono text-[12px] text-muted-ink sm:shrink-0">
+                          {tag}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
-      </div>
-
-      <SectionLabel label="PRODUCT" id="product" />
-      <div className="mt-6">
-        <div className="flex items-baseline gap-3">
-          <h3 className="text-[15px] font-medium">{PARKR.name}</h3>
-          <a
-            href={PARKR.href}
-            target="_blank"
-            rel="noreferrer"
-            className="link-underline font-mono text-[12px]"
-          >
-            live ↗
-          </a>
+          ))}
         </div>
-        <p className="mt-3 text-[15px] leading-6">{PARKR.line}</p>
-        <p className="mt-3 text-[15px] leading-6 text-muted-ink">{PARKR.problem}</p>
 
-        <p className="mt-6 font-mono text-[11px] tracking-[0.08em] text-muted-ink">WHAT SHIPPED</p>
-        <p className="mt-2 text-[15px] leading-6">{PARKR.shipped}</p>
+        <SectionLabel label="PRODUCT" id="product" />
+        <div className="mt-6">
+          <div className="flex items-baseline gap-3">
+            <h3 className="text-[15px] font-medium">{PARKR.name}</h3>
+            <a
+              href={PARKR.href}
+              target="_blank"
+              rel="noreferrer"
+              className="link-underline font-mono text-[12px]"
+            >
+              live ↗
+            </a>
+          </div>
+          <p className="mt-3 text-[15px] leading-6">{PARKR.line}</p>
+          <p className="mt-3 text-[15px] leading-6 text-muted-ink">{PARKR.problem}</p>
 
-        <ol className="mt-6 space-y-4">
-          {PARKR.loop.map(([step, line], i) => (
+          <p className="mt-6 font-mono text-[11px] tracking-[0.08em] text-muted-ink">
+            WHAT SHIPPED
+          </p>
+          <p className="mt-2 text-[15px] leading-6">{PARKR.shipped}</p>
+
+          <ol className="mt-6 space-y-4">
+            {PARKR.loop.map(([step, line], i) => (
+              <li key={step} className="flex gap-4">
+                <span className="w-[18px] shrink-0 font-mono text-[12px] leading-6 text-muted-ink">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-medium leading-6">{step}</p>
+                  <p className="mt-1 text-[15px] leading-6 text-muted-ink">{line}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-lg border border-line bg-surface/50 px-3 py-3">
+              <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">DRIVER</p>
+              <p className="mt-2 text-[13px] text-muted-ink">estimated occupancy</p>
+              <div className="mt-2 h-px bg-line">
+                <div className="h-px w-2/3 bg-ink/70" />
+              </div>
+              <p className="mt-3 font-mono text-[12px]">I Just Parked</p>
+              <p className="mt-1 font-mono text-[12px] text-muted-ink">I Am Leaving</p>
+            </div>
+            <div className="rounded-lg border border-line bg-surface/50 px-3 py-3">
+              <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">MEMORY</p>
+              <p className="mt-2 text-[13px]">Floor · spot · note</p>
+              <p className="mt-3 font-mono text-[12px]">Find my floor</p>
+              <p className="mt-1 font-mono text-[12px] text-muted-ink">recalled on return</p>
+            </div>
+          </div>
+
+          <p className="mt-5 text-[15px] leading-6">{PARKR.owned}</p>
+          <AppStoreBadge href={PARKR.href} />
+
+          <p className="mt-8 font-mono text-[11px] tracking-[0.08em] text-muted-ink">WHAT'S NEXT</p>
+          <p className="mt-2 text-[15px] leading-6 text-muted-ink">{PARKR.next}</p>
+          <p className="mt-3 text-[14px] leading-[22px] text-muted-ink">{PARKR.note}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {PARKR.tags.map((t) => (
+              <span key={t} className="chip cursor-default">
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <SectionLabel label="PRODUCT STORIES" id="stories" />
+        <div className="mt-6 space-y-6">
+          {STORIES.map((s, idx) => {
+            const isOpen = openStory === s.id;
+            return (
+              <div key={s.id} className={idx > 0 ? "dotted-rule pt-6" : ""}>
+                <button
+                  onClick={() => setOpenStory(isOpen ? null : s.id)}
+                  aria-expanded={isOpen}
+                  aria-controls={`story-${s.id}`}
+                  className="flex w-full items-baseline gap-4 text-left"
+                >
+                  <span className="flex-1 text-[15px] font-medium leading-6">{s.name}</span>
+                  <span className="shrink-0 font-mono text-[12px] text-muted-ink">
+                    {isOpen ? "− close" : "+ open"}
+                  </span>
+                </button>
+                <p className="mt-2 text-[15px] leading-6 text-muted-ink">{s.summary}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {s.tags.map((t) => (
+                    <span key={t} className="chip cursor-default">
+                      {t}
+                    </span>
+                  ))}
+                  <span className="font-mono text-[12px] text-muted-ink">{s.status}</span>
+                </div>
+                {isOpen && (
+                  <dl
+                    id={`story-${s.id}`}
+                    className="mt-5 space-y-4 rounded-lg border border-line bg-surface/50 px-4 py-4"
+                  >
+                    {(
+                      [
+                        ["Problem", s.detail.problem],
+                        ["Product hypothesis", s.detail.hypothesis],
+                        ["What I owned", s.detail.owned],
+                        ["Current stage", s.detail.stage],
+                        ["Behind the product", s.detail.behind],
+                      ] as [string, string][]
+                    ).map(([k, v]) => (
+                      <div key={k}>
+                        <dt className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">
+                          {k.toUpperCase()}
+                        </dt>
+                        <dd className="mt-1.5 text-[14px] leading-[22px]">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <SectionLabel label="PRODUCT THINKING" id="thinking" />
+        <ul className="mt-6 space-y-4">
+          {PRINCIPLES.map(([title, line]) => (
+            <li key={title} className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-4">
+              <span className="w-[172px] shrink-0 text-[15px] font-medium leading-6">{title}</span>
+              <span className="flex-1 text-[15px] leading-6 text-muted-ink">{line}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="dotted-rule mt-6 flex flex-wrap items-center gap-2 pt-5 font-mono text-[12px] text-muted-ink">
+          {PROCESS.map((p, i) => (
+            <span key={p} className="flex items-center gap-2">
+              {i > 0 && <span className="text-line">→</span>}
+              <span>{p}</span>
+            </span>
+          ))}
+        </p>
+
+        <SectionLabel label="CAREER JOURNEY" id="journey" />
+        <ol className="mt-6 space-y-5">
+          {JOURNEY.map(([step, lesson], i) => (
             <li key={step} className="flex gap-4">
               <span className="w-[18px] shrink-0 font-mono text-[12px] leading-6 text-muted-ink">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-[15px] font-medium leading-6">{step}</p>
-                <p className="mt-1 text-[15px] leading-6 text-muted-ink">{line}</p>
+                <p className="mt-1 text-[15px] leading-6 text-muted-ink">{lesson}</p>
               </div>
             </li>
           ))}
         </ol>
 
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="rounded-lg border border-line bg-surface/50 px-3 py-3">
-            <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">DRIVER</p>
-            <p className="mt-2 text-[13px] text-muted-ink">estimated occupancy</p>
-            <div className="mt-2 h-px bg-line">
-              <div className="h-px w-2/3 bg-ink/70" />
-            </div>
-            <p className="mt-3 font-mono text-[12px]">I Just Parked</p>
-            <p className="mt-1 font-mono text-[12px] text-muted-ink">I Am Leaving</p>
-          </div>
-          <div className="rounded-lg border border-line bg-surface/50 px-3 py-3">
-            <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">MEMORY</p>
-            <p className="mt-2 text-[13px]">Floor · spot · note</p>
-            <p className="mt-3 font-mono text-[12px]">Find my floor</p>
-            <p className="mt-1 font-mono text-[12px] text-muted-ink">recalled on return</p>
-          </div>
-        </div>
-
-        <p className="mt-5 text-[15px] leading-6">{PARKR.owned}</p>
-        <AppStoreBadge href={PARKR.href} />
-
-        <p className="mt-8 font-mono text-[11px] tracking-[0.08em] text-muted-ink">WHAT'S NEXT</p>
-        <p className="mt-2 text-[15px] leading-6 text-muted-ink">{PARKR.next}</p>
-        <p className="mt-3 text-[14px] leading-[22px] text-muted-ink">{PARKR.note}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {PARKR.tags.map((t) => (
-            <span key={t} className="chip cursor-default">
-              {t}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <SectionLabel label="PRODUCT STORIES" id="stories" />
-      <div className="mt-6 space-y-6">
-        {STORIES.map((s, idx) => {
-          const isOpen = openStory === s.id;
-          return (
-            <div key={s.id} className={idx > 0 ? "dotted-rule pt-6" : ""}>
-              <button
-                onClick={() => setOpenStory(isOpen ? null : s.id)}
-                aria-expanded={isOpen}
-                aria-controls={`story-${s.id}`}
-                className="flex w-full items-baseline gap-4 text-left"
-              >
-                <span className="flex-1 text-[15px] font-medium leading-6">{s.name}</span>
-                <span className="shrink-0 font-mono text-[12px] text-muted-ink">
-                  {isOpen ? "− close" : "+ open"}
-                </span>
-              </button>
-              <p className="mt-2 text-[15px] leading-6 text-muted-ink">{s.summary}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                {s.tags.map((t) => (
-                  <span key={t} className="chip cursor-default">
-                    {t}
-                  </span>
-                ))}
-                <span className="font-mono text-[12px] text-muted-ink">{s.status}</span>
-              </div>
-              {isOpen && (
-                <dl
-                  id={`story-${s.id}`}
-                  className="mt-5 space-y-4 rounded-lg border border-line bg-surface/50 px-4 py-4"
-                >
-                  {(
-                    [
-                      ["Problem", s.detail.problem],
-                      ["Product hypothesis", s.detail.hypothesis],
-                      ["What I owned", s.detail.owned],
-                      ["Current stage", s.detail.stage],
-                      ["Behind the product", s.detail.behind],
-                    ] as [string, string][]
-                  ).map(([k, v]) => (
-                    <div key={k}>
-                      <dt className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">
-                        {k.toUpperCase()}
-                      </dt>
-                      <dd className="mt-1.5 text-[14px] leading-[22px]">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      <SectionLabel label="PRODUCT THINKING" id="thinking" />
-      <ul className="mt-6 space-y-4">
-        {PRINCIPLES.map(([title, line]) => (
-          <li key={title} className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-4">
-            <span className="w-[172px] shrink-0 text-[15px] font-medium leading-6">{title}</span>
-            <span className="flex-1 text-[15px] leading-6 text-muted-ink">{line}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="dotted-rule mt-6 flex flex-wrap items-center gap-2 pt-5 font-mono text-[12px] text-muted-ink">
-        {PROCESS.map((p, i) => (
-          <span key={p} className="flex items-center gap-2">
-            {i > 0 && <span className="text-line">→</span>}
-            <span>{p}</span>
-          </span>
-        ))}
-      </p>
-
-      <SectionLabel label="CAREER JOURNEY" id="journey" />
-      <ol className="mt-6 space-y-5">
-        {JOURNEY.map(([step, lesson], i) => (
-          <li key={step} className="flex gap-4">
-            <span className="w-[18px] shrink-0 font-mono text-[12px] leading-6 text-muted-ink">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-medium leading-6">{step}</p>
-              <p className="mt-1 text-[15px] leading-6 text-muted-ink">{lesson}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <SectionLabel label="WRITING" id="writing" />
-      <ul className="mt-6 space-y-3">
-        {WRITING.map((n) => (
-          <li
-            key={n}
-            className="flex flex-col gap-0.5 text-muted-ink sm:flex-row sm:items-baseline sm:gap-4"
-          >
-            <span className="text-[15px] leading-6 sm:flex-1">{n}</span>
-            <span className="font-mono text-[12px] sm:shrink-0">draft</span>
-          </li>
-        ))}
-      </ul>
-
-      <SectionLabel label="PRODUCT BOOK" id="book" />
-      <div className="mt-6 overflow-hidden rounded-xl border border-line bg-surface/50">
-        <div
-          role="tablist"
-          aria-label="Product Book chapters"
-          className="flex flex-wrap gap-2 border-b border-line px-4 py-3"
-        >
-          {BOOK.map((c) => (
-            <button
-              key={c.id}
-              role="tab"
-              aria-selected={chapter === c.id}
-              onClick={() => setChapter(c.id)}
-              className={`chip ${chapter === c.id ? "border-ink/40 text-ink" : ""}`}
+        <SectionLabel label="WRITING" id="writing" />
+        <ul className="mt-6 space-y-3">
+          {WRITING.map((n) => (
+            <li
+              key={n}
+              className="flex flex-col gap-0.5 text-muted-ink sm:flex-row sm:items-baseline sm:gap-4"
             >
-              {c.title}
-              {!c.done && <span className="ml-1.5 text-muted-ink">·draft</span>}
-            </button>
+              <span className="text-[15px] leading-6 sm:flex-1">{n}</span>
+              <span className="font-mono text-[12px] sm:shrink-0">draft</span>
+            </li>
           ))}
-        </div>
-        <div className="px-4 py-4" role="tabpanel" aria-label={currentChapter.title}>
-          <div className="flex items-baseline gap-3">
-            <h3 className="text-[15px] font-medium">{currentChapter.title}</h3>
-            <span className="font-mono text-[12px] text-muted-ink">
-              {currentChapter.done ? "ready to read" : "unfinished chapter"}
-            </span>
-          </div>
-          <div className="mt-3 space-y-3">
-            {currentChapter.body.map((p) => (
-              <p key={p} className="text-[15px] leading-6 text-muted-ink">
-                {p}
-              </p>
+        </ul>
+
+        <SectionLabel label="PRODUCT BOOK" id="book" />
+        <div className="mt-6 overflow-hidden rounded-xl border border-line bg-surface/50">
+          <div
+            role="tablist"
+            aria-label="Product Book chapters"
+            className="flex flex-wrap gap-2 border-b border-line px-4 py-3"
+          >
+            {BOOK.map((c) => (
+              <button
+                key={c.id}
+                role="tab"
+                aria-selected={chapter === c.id}
+                onClick={() => setChapter(c.id)}
+                className={`chip ${chapter === c.id ? "border-ink/40 text-ink" : ""}`}
+              >
+                {c.title}
+                {!c.done && <span className="ml-1.5 text-muted-ink">·draft</span>}
+              </button>
             ))}
           </div>
-        </div>
-      </div>
-
-      <SectionLabel label="ABOUT" id="about" />
-      <div className="mt-6 space-y-4 text-[15px] leading-6">
-        <p>
-          Fabrice Fidel is a product designer, technical product builder, and enterprise
-          problem-solver working at the intersection of customer insight, application development,
-          AI, and human-centered design.
-        </p>
-        <p className="text-muted-ink">
-          Evidence: IBM Application Development Specialty — Experienced. Park'r is live on the App
-          Store. That's My Fit is in beta.
-        </p>
-      </div>
-
-      <footer id="footer" className="dotted-rule mt-20 pt-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="min-w-0 font-mono text-[12px] text-muted-ink">
-            {stamp.footer || "—"}
-          </span>
-          <div className="flex items-center gap-3">
-            <a
-              href={GITHUB_PROFILE}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="GitHub"
-              className="icon-btn"
-            >
-              <Github size={14} />
-            </a>
-            <a
-              href="mailto:febreazy@gmail.com"
-              aria-label="Email"
-              className="icon-btn"
-              ref={mailRef}
-            >
-              <Mail size={14} />
-            </a>
-            {RESUME_HREF && (
-              <a href={RESUME_HREF} aria-label="Download résumé" className="icon-btn">
-                <ArrowDownToLine size={14} />
-              </a>
-            )}
+          <div className="px-4 py-4" role="tabpanel" aria-label={currentChapter.title}>
+            <div className="flex items-baseline gap-3">
+              <h3 className="text-[15px] font-medium">{currentChapter.title}</h3>
+              <span className="font-mono text-[12px] text-muted-ink">
+                {currentChapter.done ? "ready to read" : "unfinished chapter"}
+              </span>
+            </div>
+            <div className="mt-3 space-y-3">
+              {currentChapter.body.map((p) => (
+                <p key={p} className="text-[15px] leading-6 text-muted-ink">
+                  {p}
+                </p>
+              ))}
+            </div>
           </div>
         </div>
-        <SoccerPlayground
-          muted={muted}
-          light={light}
-          onTheme={setLight}
-          goalAnchor={mailRef}
-          captionClock={stamp.caption}
-        />
-      </footer>
 
-      <Command.Dialog
-        open={open}
-        onOpenChange={setOpen}
-        label="Command menu"
-        className="fixed inset-0 z-50"
-      >
-        <div
-          className="absolute inset-0 bg-paper/70 backdrop-blur-sm"
-          onClick={() => setOpen(false)}
-        />
-        <div className="absolute left-1/2 top-[20%] w-[min(440px,92vw)] -translate-x-1/2 overflow-hidden rounded-xl border border-line bg-surface">
-          <Command.Input
-            placeholder="Type a command…"
-            aria-label="Search commands"
-            className="w-full border-b border-line bg-transparent px-4 py-3 font-mono text-[13px] text-ink outline-none placeholder:text-muted-ink"
+        <SectionLabel label="ABOUT" id="about" />
+        <div className="mt-6 space-y-4 text-[15px] leading-6">
+          <p>
+            Fabrice Fidel is a product designer, technical product builder, and enterprise
+            problem-solver working at the intersection of customer insight, application development,
+            AI, and human-centered design.
+          </p>
+          <p className="text-muted-ink">
+            Evidence: IBM Application Development Specialty — Experienced. Park'r is live on the App
+            Store. That's My Fit is in beta.
+          </p>
+        </div>
+
+        <footer id="footer" className="dotted-rule mt-20 pt-6 pb-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="min-w-0 font-mono text-[12px] text-muted-ink">
+              {stamp.footer || "—"}
+            </span>
+            <div className="flex items-center gap-3">
+              <a
+                href={GITHUB_PROFILE}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub"
+                className="icon-btn"
+              >
+                <Github size={14} />
+              </a>
+              <a
+                href="mailto:febreazy@gmail.com"
+                aria-label="Email"
+                className="icon-btn"
+                ref={mailRef}
+              >
+                <Mail size={14} />
+              </a>
+              {RESUME_HREF && (
+                <a href={RESUME_HREF} aria-label="Download résumé" className="icon-btn">
+                  <ArrowDownToLine size={14} />
+                </a>
+              )}
+            </div>
+          </div>
+        </footer>
+
+        <Command.Dialog
+          open={open}
+          onOpenChange={setOpen}
+          label="Command menu"
+          className="fixed inset-0 z-50"
+        >
+          <div
+            className="absolute inset-0 bg-paper/70 backdrop-blur-sm"
+            onClick={() => setOpen(false)}
           />
-          <Command.List className="max-h-[320px] overflow-y-auto p-2">
-            <Command.Empty className="px-2 py-3 font-mono text-[12px] text-muted-ink">
-              no matches
-            </Command.Empty>
-            <Command.Group
-              heading="run"
-              className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted-ink"
-            >
-              {COMMANDS.map((c) => (
+          <div className="absolute left-1/2 top-[20%] w-[min(440px,92vw)] -translate-x-1/2 overflow-hidden rounded-xl border border-line bg-surface">
+            <Command.Input
+              placeholder="Type a command…"
+              aria-label="Search commands"
+              className="w-full border-b border-line bg-transparent px-4 py-3 font-mono text-[13px] text-ink outline-none placeholder:text-muted-ink"
+            />
+            <Command.List className="max-h-[320px] overflow-y-auto p-2">
+              <Command.Empty className="px-2 py-3 font-mono text-[12px] text-muted-ink">
+                no matches
+              </Command.Empty>
+              <Command.Group
+                heading="run"
+                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted-ink"
+              >
+                {COMMANDS.map((c) => (
+                  <Command.Item
+                    key={c.cmd}
+                    value={c.cmd}
+                    onSelect={() => {
+                      setOpen(false);
+                      run(c.cmd);
+                    }}
+                    className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
+                  >
+                    {c.cmd}
+                  </Command.Item>
+                ))}
+              </Command.Group>
+              <Command.Group
+                heading="jump"
+                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted-ink"
+              >
+                {PALETTE_JUMPS.map(([label, id]) => (
+                  <Command.Item
+                    key={id}
+                    value={label}
+                    onSelect={() => jump(id)}
+                    className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
+                  >
+                    {label}
+                  </Command.Item>
+                ))}
+              </Command.Group>
+              <Command.Group
+                heading="book"
+                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted-ink"
+              >
+                {BOOK.map((c) => (
+                  <Command.Item
+                    key={c.id}
+                    value={`Open chapter ${c.title}`}
+                    onSelect={() => {
+                      setChapter(c.id);
+                      jump("book");
+                    }}
+                    className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
+                  >
+                    Open chapter · {c.title}
+                  </Command.Item>
+                ))}
+              </Command.Group>
+              <Command.Group
+                heading="actions"
+                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted-ink"
+              >
                 <Command.Item
-                  key={c.cmd}
-                  value={c.cmd}
+                  value="Open studio"
+                  onSelect={() => jump("studio")}
+                  className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
+                >
+                  Open studio
+                </Command.Item>
+                <Command.Item
+                  value="Open bots"
                   onSelect={() => {
                     setOpen(false);
-                    run(c.cmd);
+                    void navigate({ to: "/bots" });
                   }}
                   className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
                 >
-                  {c.cmd}
+                  Open bots
                 </Command.Item>
-              ))}
-            </Command.Group>
-            <Command.Group
-              heading="jump"
-              className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted-ink"
-            >
-              {PALETTE_JUMPS.map(([label, id]) => (
+                {STORIES.map((s) => (
+                  <Command.Item
+                    key={s.id}
+                    value={`Open story ${s.name}`}
+                    onSelect={() => {
+                      setOpenStory(s.id);
+                      jump("stories");
+                    }}
+                    className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
+                  >
+                    Open story · {s.name}
+                  </Command.Item>
+                ))}
                 <Command.Item
-                  key={id}
-                  value={label}
-                  onSelect={() => jump(id)}
-                  className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
-                >
-                  {label}
-                </Command.Item>
-              ))}
-            </Command.Group>
-            <Command.Group
-              heading="book"
-              className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted-ink"
-            >
-              {BOOK.map((c) => (
-                <Command.Item
-                  key={c.id}
-                  value={`Open chapter ${c.title}`}
+                  value="Toggle theme"
                   onSelect={() => {
-                    setChapter(c.id);
-                    jump("book");
+                    setOpen(false);
+                    setLight((v) => !v);
                   }}
                   className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
                 >
-                  Open chapter · {c.title}
+                  Toggle theme
                 </Command.Item>
-              ))}
-            </Command.Group>
-            <Command.Group
-              heading="actions"
-              className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted-ink"
-            >
-              <Command.Item
-                value="Open studio"
-                onSelect={() => {
-                  setOpen(false);
-                  void navigate({ to: "/studio" });
-                }}
-                className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
-              >
-                Open studio
-              </Command.Item>
-              <Command.Item
-                value="Open bots"
-                onSelect={() => {
-                  setOpen(false);
-                  void navigate({ to: "/bots" });
-                }}
-                className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
-              >
-                Open bots
-              </Command.Item>
-              {STORIES.map((s) => (
                 <Command.Item
-                  key={s.id}
-                  value={`Open story ${s.name}`}
+                  value="Copy email"
                   onSelect={() => {
-                    setOpenStory(s.id);
-                    jump("stories");
+                    navigator.clipboard?.writeText("febreazy@gmail.com");
+                    setOpen(false);
                   }}
                   className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
                 >
-                  Open story · {s.name}
+                  Copy email
                 </Command.Item>
-              ))}
-              <Command.Item
-                value="Toggle theme"
-                onSelect={() => {
-                  setOpen(false);
-                  setLight((v) => !v);
-                }}
-                className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
-              >
-                Toggle theme
-              </Command.Item>
-              <Command.Item
-                value="Copy email"
-                onSelect={() => {
-                  navigator.clipboard?.writeText("febreazy@gmail.com");
-                  setOpen(false);
-                }}
-                className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
-              >
-                Copy email
-              </Command.Item>
-            </Command.Group>
-          </Command.List>
-        </div>
-      </Command.Dialog>
-    </FolioMain>
+              </Command.Group>
+            </Command.List>
+          </div>
+        </Command.Dialog>
+      </FolioMain>
+      <section
+        id="studio"
+        aria-label="Studio 01 interactive listening room"
+        className="relative h-[min(92dvh,980px)] min-h-[560px] w-full bg-[#071025] max-md:h-[85dvh] max-md:min-h-[480px]"
+      >
+        <iframe
+          title="Studio 01 by Fabrice Fidel"
+          src="/studio-index.html?embed=1"
+          allow="fullscreen; autoplay"
+          allowFullScreen
+          className="block h-full w-full border-0 bg-[#071025]"
+        />
+      </section>
+    </>
   );
 }

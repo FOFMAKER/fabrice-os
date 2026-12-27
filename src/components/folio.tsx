@@ -3,11 +3,15 @@ import { ArrowDownToLine, Moon, Sun } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { CONTENT_MAX_PX, RESUME_HREF } from "@/lib/career-os";
+import { cn } from "@/lib/utils";
 
-export function FolioMain({ children }: { children: ReactNode }) {
+export function FolioMain({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <main
-      className="mx-auto w-full min-w-0 px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-12 sm:px-8 sm:pt-24"
+      className={cn(
+        "mx-auto w-full min-w-0 px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-12 sm:px-8 sm:pt-24",
+        className,
+      )}
       style={{ maxWidth: CONTENT_MAX_PX }}
     >
       {children}
@@ -81,7 +85,7 @@ export function SiteHeader({
           <nav aria-label="Site" className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
             <NavLink to="/" label="home" />
             <NavLink to="/bots" label="bots" />
-            <NavLink to="/studio" label="studio" />
+            <NavLink to="/" hash="studio" label="studio" />
           </nav>
         </div>
       </div>
@@ -108,12 +112,20 @@ export function SiteHeader({
   );
 }
 
-function NavLink({ to, label }: { to: "/" | "/bots" | "/studio"; label: string }) {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const active = pathname === to;
+function NavLink({ to, label, hash }: { to: "/" | "/bots"; label: string; hash?: string }) {
+  const { pathname, locHash } = useRouterState({
+    select: (s) => ({
+      pathname: s.location.pathname,
+      locHash: s.location.hash.replace(/^#/, ""),
+    }),
+  });
+  const active = hash
+    ? pathname === to && locHash === hash
+    : pathname === to && (to !== "/" || locHash !== "studio");
   return (
     <Link
       to={to}
+      hash={hash}
       aria-current={active ? "page" : undefined}
       className={`inline-flex items-center font-mono text-[12px] leading-none no-underline transition-colors hover:text-ink coarse:min-h-9 ${
         active ? "text-ink" : "text-muted-ink"
