@@ -334,21 +334,17 @@ function prepareWave(){
  const path=wavePaths[view]
  if(!path||reduce)return
  const pano=view==='360°',start=path[0][0],end=path[path.length-1][0]
- ribbon.style.maskImage=pano?'none':'linear-gradient(transparent,black 19%,black 81%,transparent),linear-gradient(to right,transparent,black 3%,black 97%,transparent)'
- ribbon.style.maskComposite='intersect'
- const top=135-(view==='Desk'?30:0),size=90
- if(pano){
-  canvas.after(ribbon)
-  const scale=Math.min(2,devicePixelRatio,2400/innerWidth,2400/innerHeight)
-  ribbon.width=innerWidth*scale;ribbon.height=innerHeight*scale
-  Object.assign(ribbon.style,{left:'0',top:'0',width:'100%',height:'100%'})
-  ink.scale(scale,scale)
- }else{
-  photo.after(ribbon)
-  ribbon.width=(end-start)*5;ribbon.height=size*5
-  Object.assign(ribbon.style,{left:start/6+'%',top:top/337.5*100+'%',width:(end-start)/6+'%',height:size/337.5*100+'%'})
-  ink.scale(5,5);ink.translate(-start,-top)
- }
+ // Keep all compositing boundaries outside the photo, even at fractional zoom.
+ // The wall path uses the same 600 x 337.5 coordinate system as the full scene.
+ const host=pano?canvas:photo
+ host.after(ribbon)
+ const w=pano?innerWidth:600,h=pano?innerHeight:337.5
+ const scale=pano?Math.min(2,devicePixelRatio,2400/w,2400/h):3
+ ribbon.width=Math.ceil(w*scale*1.04)
+ ribbon.height=Math.ceil(h*scale*1.04)
+ Object.assign(ribbon.style,{left:'-2%',top:'-2%',width:'104%',height:'104%'})
+ ink.scale(ribbon.width/(w*1.04),ribbon.height/(h*1.04))
+ ink.translate(.02*w,.02*h)
  for(let i=1;i<path.length;i++){
   const [a,b]=path[i-1],[x,y]=path[i]
   for(let j=0;j<18;j++){
@@ -365,8 +361,13 @@ function animateWave(now,level,changed){
  if(pano&&!ready)return
  if(pano&&Math.abs(yaw-1.65)>w/(2*f)+1.26){ribbon.hidden=true;return}
  ribbon.hidden=false
+ ink.save()
+ ink.resetTransform()
  ink.clearRect(0,0,ribbon.width,ribbon.height)
- const lighting='hue-rotate('+(document.body.style.getPropertyValue('--tone')||'0deg')+') brightness('+(document.body.style.getPropertyValue('--light')||'1')+')'
+ ink.restore()
+ const tone=document.body.style.getPropertyValue('--tone')||'0deg'
+ const brightness=document.body.style.getPropertyValue('--light')||'1'
+ const lighting=tone==='0deg'&&brightness==='1'?'none':'hue-rotate('+tone+') brightness('+brightness+')'
  if(ribbon.style.filter!==lighting)ribbon.style.filter=lighting
  const points=samples.map(({u,v,s})=>{
   let x=u,y=v,k=1
