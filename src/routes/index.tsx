@@ -730,7 +730,8 @@ function Index() {
           src="/studio-index.html?embed=1"
           allow="fullscreen; autoplay"
           allowFullScreen
-          className="block h-full w-full border-0 bg-[#071025]"
+          loading="eager"
+          className="block h-full w-full touch-none border-0 bg-[#071025]"
         />
       </section>
     </>
