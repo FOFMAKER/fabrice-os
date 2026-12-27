@@ -13,7 +13,7 @@ const rightSpeaker=document.createElement('div')
 rightSpeaker.setAttribute('aria-hidden','true')
 rightSpeaker.style.cssText='position:absolute;inset:0;pointer-events:none;background:url(studio-room.webp) center/100% 100%;transform:translateX(-.47847%) scaleX(-1);clip-path:inset(51.18% 68.65% 39.51% 27.57% round .2%);filter:hue-rotate(var(--tone,0deg)) brightness(var(--light,1));transition:filter .55s'
 photo.after(rightSpeaker)
-const icons=['studio-parkr.jpg','studio-tmf.webp']
+const icons=['studio-parkr.jpg','studio-tmf.png']
 const art=i=>i<2?'<img class="appIcon" src="'+icons[i]+'" alt="">':'<div class="art" style="--pos:100%"></div>'
 projects.forEach(([name],i)=>button('.cards',art(i)+'<span>'+name+'</span>',()=>openPanel('Project',i)))
 function action(name,fn){return button('#info',name,fn)}
