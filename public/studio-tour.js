@@ -1,4 +1,4 @@
-const photo=$('#photo'),screenEl=$('#screen'),glow=$('#glow'),info=$('#info'),walk=$('#walk'),turn=$('#turn'),canvas=$('canvas'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+const photo=$('#photo'),screenEl=$('#screen'),glow=$('#glow'),info=$('#info'),walk=$('#walk'),turn=$('#turn'),canvas=$('canvas'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,embedded='embed' in document.documentElement.dataset
 const projects=[
 ['Park"r','Parking · Live on iOS','Where did I park?','I built Park"r to help drivers see available parking and find their car again. Scan the QR code at your floor, tap “I just parked,” and save your floor and spot.','Tap “I’m leaving” on your way out to update the live count for other drivers.'],
 ['That’s My Fit','Personal styling · iOS & AI','What can I wear today?','I’m building a stylist around the clothes you already own. Quick Scan identifies several items at once and lets you correct the results before saving them.','Choose an occasion or start with one favorite piece. The app makes outfit suggestions and explains why the pieces work together.'],
@@ -108,7 +108,7 @@ const rightSpeaker=document.createElement('div')
 rightSpeaker.setAttribute('aria-hidden','true')
 rightSpeaker.style.cssText='position:absolute;inset:0;pointer-events:none;background:url(studio-room.webp) center/100% 100%;transform:translateX(-.47847%) scaleX(-1);clip-path:inset(51.18% 68.65% 39.51% 27.57% round .2%);filter:hue-rotate(var(--tone,0deg)) brightness(var(--light,1));transition:filter .55s'
 photo.after(rightSpeaker)
-const icons=['studio-parkr.jpg','studio-tmf.webp']
+const icons=['studio-parkr.jpg','studio-tmf.png']
 const art=i=>i<2?'<img class="appIcon" src="'+icons[i]+'" alt="">':'<div class="art" style="--pos:100%"></div>'
 projects.forEach(([name],i)=>button('.cards',art(i)+'<span>'+name+'</span>',()=>openPanel('Project',i)))
 function action(name,fn){return button('#info',name,fn)}
@@ -278,11 +278,20 @@ function resetView(){yaw=-.0266;tilt=.04;px=pz=0;setZoom(1)}
 $('#zoomOut').onclick=()=>setZoom(targetZoom-.125)
 $('#zoomIn').onclick=()=>setZoom(targetZoom+.125)
 zoomLabel.onclick=resetView
-main.addEventListener('wheel',e=>{
- if(view!=='360°'||section||!e.deltaY)return
- e.preventDefault()
- let pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
- setZoom(targetZoom*Math.exp(-clamp(pixels*(e.ctrlKey?.009:.0016),-.28,.28)))
+function parentScroll(dy){if(!embedded||document.fullscreenElement||!dy)return;try{parent.scrollBy(0,dy)}catch{}}
+function wheelPixels(e){return e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)}
+addEventListener('wheel',e=>{
+ if(e.target.closest&&e.target.closest('aside'))return
+ let pixels=wheelPixels(e)
+ if(view==='360°'&&!section&&e.deltaY){
+  let next=targetZoom*Math.exp(-clamp(pixels*(e.ctrlKey?.009:.0016),-.28,.28))
+  let pass=embedded&&!document.fullscreenElement&&((targetZoom<=.75001&&pixels>0)||(targetZoom>=1.79999&&pixels<0))
+  if(pass){e.preventDefault();parentScroll(pixels);return}
+  e.preventDefault()
+  setZoom(next)
+  return
+ }
+ if(embedded){e.preventDefault();parentScroll(pixels)}
 },{passive:false})
 function distance(){let [a,b]=touches.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
 function beginDrag(point){drag=[point.x,point.y,center,tilt]}
