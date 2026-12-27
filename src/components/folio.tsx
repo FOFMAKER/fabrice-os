@@ -81,6 +81,7 @@ export function SiteHeader({
           <nav aria-label="Site" className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
             <NavLink to="/" label="home" />
             <NavLink to="/bots" label="bots" />
+            <NavLink to="/studio" label="studio" />
           </nav>
         </div>
       </div>
@@ -107,7 +108,7 @@ export function SiteHeader({
   );
 }
 
-function NavLink({ to, label }: { to: "/" | "/bots"; label: string }) {
+function NavLink({ to, label }: { to: "/" | "/bots" | "/studio"; label: string }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const active = pathname === to;
   return (

@@ -95,6 +95,7 @@ const WORK = [
 
 const COMMANDS = [
   { cmd: "whoami", out: "Fabrice Fidel — Product Designer, Product Builder", target: null },
+  { cmd: "studio", out: "→ Enter Studio 01", target: "studio" },
   { cmd: "bots", out: "→ HomePilot · Kilo · BusySignal", target: "bots" },
   { cmd: "work", out: "→ 2 roles · IBM, Park'r", target: "work" },
   { cmd: "now", out: "→ Park'r is live on the App Store", target: "now" },
@@ -156,6 +157,12 @@ function Index() {
           if (timer.current) clearInterval(timer.current);
           setOutput(entry.out);
           if (cmd === "theme") setLight((v) => !v);
+          if (cmd === "studio") {
+            setTimeout(() => {
+              void navigate({ to: "/studio" });
+            }, 220);
+            return;
+          }
           if (cmd === "bots") {
             setTimeout(() => {
               void navigate({ to: "/bots" });
@@ -646,6 +653,16 @@ function Index() {
               heading="actions"
               className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted-ink"
             >
+              <Command.Item
+                value="Open studio"
+                onSelect={() => {
+                  setOpen(false);
+                  void navigate({ to: "/studio" });
+                }}
+                className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
+              >
+                Open studio
+              </Command.Item>
               <Command.Item
                 value="Open bots"
                 onSelect={() => {
