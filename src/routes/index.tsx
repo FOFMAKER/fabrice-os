@@ -595,10 +595,10 @@ function Index() {
             intuitive and meaningful.
           </p>
           <p className="text-muted-ink">
-            Beyond building, I'm deeply interested in how products are designed, experienced and
-            improved. Through design critiques, product reviews and hands-on experimentation, I
-            challenge assumptions, refine interactions and pay close attention to the details that
-            transform functional technology into exceptional experiences.
+            I'm also deeply interested in how people experience products and how those products
+            improve over time. Through design critiques, product reviews and hands-on
+            experimentation, I challenge assumptions, refine interactions and pay close attention to
+            the details that transform functional technology into exceptional experiences.
           </p>
           <p className="text-muted-ink">
             I believe great products aren't just engineered to work. They're thoughtfully designed
