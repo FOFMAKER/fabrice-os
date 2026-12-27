@@ -74,7 +74,7 @@ function displayLayer(v){
  }
 }
 
-const shots={Room:'studio-room.webp',Desk:'studio-desk.webp',Lounge:'studio-lounge.webp'}
+const shots={Room:'studio-room.webp',Desk:'studio-trackpad.webp',Lounge:'studio-max.webp'}
 Object.values(shots).forEach(src=>{let im=new Image();im.src=src})
 // Keep the right speaker anchored to the same wall coordinates during pans.
 const rightSpeaker=document.createElement('div')
@@ -107,7 +107,7 @@ function visit(v){
 if(v==='More'){openPanel(section==='Menu'?'':'Menu');return}
 rightSpeaker.hidden=v!=='Room';view=v;document.body.dataset.view=v;center=v==='Lounge'&&innerWidth<innerHeight?.62:.5;drag=null;keys.clear();px=pz=0;yaw=v==='360°'?-.0266:0;tilt=.04
 const pano=v==='360°';if(pano)resetView();scene.hidden=pano;canvas.hidden=!pano;$('#bg').hidden=pano
-displayLayer(v);if(!pano){photo.src=shots[v];photo.alt={Desk:'View from the chair facing the Apple Studio Display',Room:'Studio 01 from the entrance',Lounge:'Seated view from the sofa next to a pair of headphones'}[v];$('#bg').style.backgroundImage='url('+shots[v]+')'}
+displayLayer(v);prepareWave();if(!pano){photo.src=shots[v];photo.alt={Desk:'View from the chair facing the Apple Studio Display with a white Magic Trackpad',Room:'Studio 01 from the entrance',Lounge:'Seated view from the sofa next to midnight AirPods Max'}[v];$('#bg').style.backgroundImage='url('+shots[v]+')'}
 glow.style.left='50%';glow.style.top=({Desk:'.10',Room:'.30',Lounge:'.15'}[v]*100)+'%';screenEl.hidden=v!=='Desk'
 $('#markers').replaceChildren()
 pins=locations[v].map(([name,u,vv])=>{let el=button('#markers',icon(4)+'<span>'+name+'</span>',()=>name in locations?visit(name):openPanel(name));el.className='pin';el.setAttribute('aria-label',name);return {el,u,v:vv}})
@@ -289,7 +289,90 @@ if(view==='360°'&&!e.ctrlKey&&!e.metaKey&&['+','=','-','_','0'].includes(k)){
 }
 if(!['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k))return
 e.preventDefault();if(view!=='360°')visit('360°');if(!keys.has(k))move(k,.075);keys.add(k)}
-onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>keys.clear();onresize=layout
+onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>keys.clear();onresize=()=>{layout();prepareWave()}
+// Trace the illuminated wall in each photograph (600px reference width).
+// A moving ribbon of light follows these anchors in wall coordinates.
+const wavePaths={
+ Room:[[446,190],[456,189],[467,184],[481,191],[501,178],[523,195],[540,183],[561,175],[577,182],[595,194],[600,193]],
+ Desk:[[0,154],[15,148],[34,133],[48,138],[62,154],[71,151],[81,142],[94,151]],
+ '360°':[[390,156],[397,155],[406,152],[417,156],[431,149],[450,159],[466,152],[480,146],[497,151],[512,157],[525,149]]
+}
+const ribbon=document.createElement('canvas'),ink=ribbon.getContext('2d')
+ribbon.setAttribute('aria-hidden','true')
+ribbon.style.cssText='pointer-events:none;mix-blend-mode:screen;inset:auto'
+let samples=[],nextLight=0
+function prepareWave(){
+ ribbon.hidden=true;samples=[]
+ const path=wavePaths[view]
+ if(!path||reduce)return
+ const pano=view==='360°',start=path[0][0],end=path[path.length-1][0]
+ const top=135-(view==='Desk'?30:0),size=90
+ if(pano){
+  canvas.after(ribbon)
+  const scale=Math.min(2,devicePixelRatio,2400/innerWidth,2400/innerHeight)
+  ribbon.width=innerWidth*scale;ribbon.height=innerHeight*scale
+  Object.assign(ribbon.style,{left:'0',top:'0',width:'100%',height:'100%'})
+  ink.scale(scale,scale)
+ }else{
+  photo.after(ribbon)
+  ribbon.width=(end-start)*5;ribbon.height=size*5
+  Object.assign(ribbon.style,{left:start/6+'%',top:top/337.5*100+'%',width:(end-start)/6+'%',height:size/337.5*100+'%'})
+  ink.scale(5,5);ink.translate(-start,-top)
+ }
+ for(let i=1;i<path.length;i++){
+  const [a,b]=path[i-1],[x,y]=path[i]
+  for(let j=0;j<18;j++){
+   const t=j/18,u=a+(x-a)*t
+   samples.push({u,v:b+(y-b)*t*t*(3-2*t),s:(u-start)/(end-start)})
+  }
+ }
+ nextLight=0
+}
+function animateWave(now,level,changed){
+ if(!samples.length||(!changed&&now<nextLight))return
+ nextLight=now+32
+ const pano=view==='360°',time=now*.001,f=focal(),w=innerWidth,h=innerHeight
+ if(pano&&!ready)return
+ if(pano&&Math.abs(yaw-1.65)>w/(2*f)+1.26){ribbon.hidden=true;return}
+ ribbon.hidden=false
+ ink.clearRect(0,0,ribbon.width,ribbon.height)
+ const points=samples.map(({u,v,s})=>{
+  let x=u,y=v,k=1
+  if(pano){
+   const a=(u/600-.5)*tau,dx=Math.sin(a)-(gl?px:0),dz=Math.cos(a)-(gl?pz:0)
+   const depth=Math.min(.312*Math.hypot(dx,dz),f/h*.995),m=.5-.5*h*depth/f
+   x=w/2+f*(Math.atan2(dx,dz)-yaw)
+   k=(gl?f/depth:Math.max(h,f/.312))/300
+   y=h/2+k*(v-150+(gl?300*clamp(tilt*depth,-m,m):0))
+  }
+  const envelope=(view==='Desk'?1.7:1)*Math.min(1,(view==='Desk'?1:s*9),(view==='Room'?1:(1-s)*9))
+  const phase=s*12-time*2.3,amp=envelope*(pano?2.5:3.6)*(1+level*.6)
+  return {x,y,k,s,amp,phase}
+ })
+ if(pano&&(points[0].x>w||points[points.length-1].x<0)){ribbon.hidden=true;return}
+ ink.lineCap='round'
+ const unit=points[Math.floor(points.length/2)].k
+ for(let j=-6;j<=6;j++){
+  ink.beginPath()
+  for(const {x,y,k,amp,phase} of points){
+   ink.lineTo(x,y+k*amp*(Math.sin(phase+j*.18)+.6*Math.cos(phase*.62+j*.24)+j*.13))
+  }
+  ink.lineWidth=unit*(j===0?1:.38)
+  ink.strokeStyle=j===0?'#bafaff':'#59cbff'
+  ink.globalAlpha=(j===0?.68:.33)+level*.22
+  ink.stroke()
+ }
+ for(const {x,y,k,s,amp,phase} of points){
+  const p=(s-time*.16+10000)%1
+  if(p>.12&&p<.88)continue
+  const radius=k*(5+level*3),cy=y+k*amp*(Math.sin(phase)+.6*Math.cos(phase*.62))
+  const light=ink.createRadialGradient(x,cy,0,x,cy,radius)
+  light.addColorStop(0,'#92efff');light.addColorStop(1,'#238bff00')
+  ink.globalAlpha=.14*Math.exp(-Math.pow(Math.min(p,1-p)*18,2))*Math.min(1,s*14,(1-s)*14)
+  ink.fillStyle=light;ink.fillRect(x-radius,cy-radius,2*radius,2*radius)
+ }
+}
+
 const data=new Uint8Array(512)
 let strength=0,prevBeat=0
 function frame(t){
@@ -308,7 +391,8 @@ if(zoom!==targetZoom){
  dirty=true
 }
 if(!section)for(let k of keys)move(k,dt)
-if(dirty){draw(strength);dirty=false}
+if(dirty)draw(strength)
 }
+animateWave(t,strength,dirty);dirty=false
 }
 visit('Room');requestAnimationFrame(frame)
