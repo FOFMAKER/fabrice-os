@@ -1,6 +1,6 @@
 const photo=$('#photo'),screenEl=$('#screen'),glow=$('#glow'),info=$('#info'),walk=$('#walk'),turn=$('#turn'),canvas=$('canvas'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,embedded='embed' in document.documentElement.dataset
 const projects=[
-['ParkPulse','Parking · Next.js & Supabase','Where should I look for a spot?','I designed a way for drivers to report arrivals and departures by scanning a QR code at the elevator. Each check-in updates the floor’s estimated occupancy.','Drivers can save their floor for the return trip. The dashboard shows building-wide activity and keeps an event log.'],
+['Park"r','Parking · Live on iOS','Where did I park?','I built Park"r to help drivers see available parking and find their car again. Scan the QR code at your floor, tap “I just parked,” and save your floor and spot.','Tap “I’m leaving” on your way out to update the live count for other drivers.'],
 ['That’s My Fit','Personal styling · iOS & AI','What can I wear today?','I’m building a stylist around the clothes you already own. Quick Scan identifies several items at once and lets you correct the results before saving them.','Choose an occasion or start with one favorite piece. The app makes outfit suggestions and explains why the pieces work together.'],
 ['TeamFlow','Team scheduling · Product concept','Who’s away next week?','I designed a self-service alternative to a shared vacation spreadsheet. A team calendar shows absences while personal leave balances stay private.','The design lets people schedule time off directly, warns them if they go over their balance, and includes plans for calendar sync and reminders.']]
 let view='Room',section='',width,height,left,topPos,drag,center=.5,yaw=0,tilt=.04,px=0,pz=0,dirty=true,pins=[],last=0
@@ -13,7 +13,8 @@ const rightSpeaker=document.createElement('div')
 rightSpeaker.setAttribute('aria-hidden','true')
 rightSpeaker.style.cssText='position:absolute;inset:0;pointer-events:none;background:url(studio-room.webp) center/100% 100%;transform:translateX(-.47847%) scaleX(-1);clip-path:inset(51.18% 68.65% 39.51% 27.57% round .2%);filter:hue-rotate(var(--tone,0deg)) brightness(var(--light,1));transition:filter .55s'
 photo.after(rightSpeaker)
-const art=i=>'<div class="art" style="--pos:'+i*50+'%"></div>'
+const icons=['studio-parkr.jpg','studio-tmf.webp']
+const art=i=>i<2?'<img class="appIcon" src="'+icons[i]+'" alt="">':'<div class="art" style="--pos:100%"></div>'
 projects.forEach(([name],i)=>button('.cards',art(i)+'<span>'+name+'</span>',()=>openPanel('Project',i)))
 function action(name,fn){return button('#info',name,fn)}
 function openPanel(s='',idx=0){
@@ -23,6 +24,7 @@ if(s==='Menu'){for(let [a,b] of [['Gallery','Project gallery'],['Career','Apple 
 if(s==='Gallery')projects.forEach(([name],i)=>{let el=action(art(i)+name,()=>openPanel('Project',i));el.className='tile';el.firstChild.classList.add('thumbnail')})
 if(s==='Project'){
 let [name,tag,q,d,e]=projects[idx];info.innerHTML=art(idx)+'<small>'+tag.toUpperCase()+'</small><h3>'+q+'</h3><p>'+d+'</p><p>'+e+'</p>'
+if(idx===0)info.insertAdjacentHTML('beforeend','<a class="storeLink" href="https://apps.apple.com/us/app/park-r/id6795870269" target="_blank" rel="noopener noreferrer">View Park"r on the App Store ↗</a>')
 action('Next · '+projects[(idx+1)%3][0],()=>openPanel('Project',(idx+1)%3));action('All projects',()=>openPanel('Gallery'))
 }
 if(s==='Career'){

@@ -49,6 +49,14 @@ input[type=checkbox]{width:20px;height:20px}#tracks{margin-bottom:6px}#tracks bu
 @media(max-height:530px){header{top:9px}footer{bottom:8px}#hint,#turn{display:none}aside,body[data-view=Desk] aside{bottom:68px;max-height:calc(100dvh - 130px);transform:none;left:auto;right:3%}#walk{bottom:75px}}
 @media(max-width:380px){strong svg{display:none}}
 html[data-embed] header strong a[href="/"]{display:none!important}
+
+.cards button{background:transparent;box-shadow:none;align-items:center;text-align:center;font-size:3.15cqw;font-weight:500;text-shadow:0 1px 4px #091329c9}
+.cards button:hover,.cards button:focus-visible{background:#ffffff19}
+.cards .appIcon,.cards .art{width:18.6cqw;height:18.6cqw;aspect-ratio:1;display:block;border-radius:23%;box-shadow:0 .7cqw 1.8cqw #11133166;object-fit:cover}
+.cards span{padding:1.7cqw 0}
+#info .appIcon{display:block;width:92px;height:92px;border-radius:23%;margin:4px 0 16px;object-fit:cover}
+#info .appIcon.thumbnail,#info .art.thumbnail{width:46px;height:46px;aspect-ratio:1;margin:0;border-radius:23%}
+#info .storeLink{display:block;text-decoration:none;background:white;color:#0b1327;text-align:center;padding:12px 8px;border-radius:15px;font-weight:600;margin-bottom:10px}
 </style>
 <main><div id=bg></div><div id=scene><img src=studio-room.webp id=photo alt="Ice-blue studio with an Apple display and glowing circular ceiling"><div id=glow></div><div id=screen hidden><div id=desktop><small>STUDIO 01　 /　 FABRICE</small><h1>My projects</h1><div class=cards></div></div></div></div>
 <canvas hidden aria-label="360 degree studio panorama"></canvas><div id=markers></div></main>
