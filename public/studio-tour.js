@@ -5,7 +5,9 @@ const projects=[
 ['TeamFlow','Team scheduling · Product concept','Who’s away next week?','I designed a self-service alternative to a shared vacation spreadsheet. A team calendar shows absences while personal leave balances stay private.','The design lets people schedule time off directly, warns them if they go over their balance, and includes plans for calendar sync and reminders.']]
 let view='Room',section='',width,height,left,topPos,drag,pageDrag=false,center=.5,yaw=0,tilt=.04,px=0,pz=0,dirty=true,pins=[],last=0
 const pi=Math.PI,tau=pi*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),keys=new Set()
-const locations={Room:[['Lighting',.5,.302],['Desk',.544,.652],['Career',.152,.48],['Music',.295,.56],['Music',.701,.56],['Gallery',.844,.46],['Lounge',.831,.704]],Lounge:[['Desk',.234,.512],['About',.534,.456],['Music',.82,.7],['Lighting',.5,.15]],Desk:[],'360°':[['Desk',.527,.59],['Lounge',.75,.614],['Gallery',.755,.5],['Career',.26,.515],['Music',.37,.523],['Music',.622,.523],['Lighting',.5,.344],['Room',.095,.55],['Room',.914,.55]]}
+// Anchor music controls to the inner cabinet edges. Keep the 48px target
+// and a 12px gap on bare wall regardless of image size or camera zoom.
+const locations={Room:[['Lighting',.5,.302],['Desk',.544,.652],['Career',.152,.48],['Music',.313,.56,36],['Music',.683,.56,-36],['Gallery',.844,.46],['Lounge',.831,.704]],Lounge:[['Desk',.234,.512],['About',.534,.456],['Music',.82,.7],['Lighting',.5,.15]],Desk:[],'360°':[['Desk',.527,.59],['Lounge',.75,.614],['Gallery',.755,.5],['Career',.26,.515],['Music',.382,.523,36],['Music',.609,.523,-36],['Lighting',.5,.344],['Room',.095,.55],['Room',.914,.55]]}
 // Hardware details use the supplied 556 x 428 rear and 328 x 935 side elevations.
 const hardware=document.createElement('canvas')
 hardware.setAttribute('aria-hidden','true')
@@ -144,7 +146,7 @@ scene.hidden=pano;canvas.hidden=!pano;$('#bg').hidden=pano
 displayLayer(v);prepareWave();if(!pano){photo.src=shots[v];photo.alt={Desk:'View from the chair facing the Apple Studio Display with a white Magic Trackpad',Room:'Studio 01 from the entrance with a Magic Trackpad beside the keyboard',Lounge:'Seated view with midnight AirPods Max and a Magic Trackpad on the desk'}[v];$('#bg').style.backgroundImage='url('+shots[v]+')'}
 glow.style.left='50%';glow.style.top=({Desk:'.10',Room:'.30',Lounge:'.15'}[v]*100)+'%';screenEl.hidden=v!=='Desk'
 $('#markers').replaceChildren()
-pins=locations[v].map(([name,u,vv])=>{let el=button('#markers',icon(4)+'<span>'+name+'</span>',()=>name in locations?visit(name):openPanel(name));el.className='pin';el.setAttribute('aria-label',name);return {el,u,v:vv}})
+pins=locations[v].map(([name,u,vv,offsetX=0])=>{let el=button('#markers',icon(4)+'<span>'+name+'</span>',()=>name in locations?visit(name):openPanel(name));el.className='pin';el.setAttribute('aria-label',name);return {el,u,v:vv,offsetX}})
 hint.innerHTML=icon(11)+({Room:'Drag to look around · Tap + to interact',Desk:'Select a project on the display',Lounge:'Drag to look around · Tap + to interact','360°':'Drag to turn · Scroll or pinch to zoom'})[v]
 openPanel(keep?'':(v==='Lounge'?'Lounge':''),0,keep)
 if(!keep&&!reduce)$('main').animate([{opacity:.3,transform:'scale(1.05)'},{opacity:1,transform:'scale(1)'}],{duration:500,easing:'ease-out'})
@@ -173,7 +175,7 @@ if(view==='Desk'&&desktop&&section)left=w*.355-width*.5
 if(view==='Desk'&&h>height)photo.style.maskImage='linear-gradient(transparent,black 13%,black 86%,transparent)';else photo.style.maskImage=''
 Object.assign(scene.style,{width:width+'px',height:height+'px',transform:'translate('+Math.round(left*devicePixelRatio)/devicePixelRatio+'px,'+Math.round(topPos*devicePixelRatio)/devicePixelRatio+'px)'})
 if(view!=='Desk')center=(w/2-left+offset)/width
-for(let {el,u,v} of pins){let x=left+u*width,y=topPos+v*height;el.hidden=x<16||x>w-16||y<65||y>h-100;el.style.left=x+'px';el.style.top=y+'px'}
+for(let {el,u,v,offsetX} of pins){let x=left+u*width+offsetX,y=topPos+v*height;el.hidden=x<16||x>w-16||y<65||y>h-100;el.style.left=x+'px';el.style.top=y+'px'}
 }
 const padsQuery=matchMedia('(pointer: coarse), (max-width: 900px), (max-height: 500px)')
 function hidePads(){return padsQuery.matches}
@@ -257,13 +259,14 @@ for(let [k,v] of Object.entries({heading:yaw,elevation:tilt,focal:f*canvas.width
 gl.drawArrays(gl.TRIANGLES,0,3)
 }else{canvas.style.backgroundSize=f*tau+'px '+fallbackH+'px';canvas.style.backgroundPosition=(w*.5-(.5+yaw/tau)*f*tau)+'px center'}
 turn.textContent='360°　·　'+['Desk','Lounge','Entrance','Career'][((Math.round(yaw/(pi/2))%4)+4)%4]
-for(let {el,u,v} of pins){
+for(let {el,u,v,offsetX} of pins){
 let dx=Math.sin((u-.5)*tau)-px,dz=Math.cos((u-.5)*tau)-pz,front=dx*Math.sin(yaw)+dz*Math.cos(yaw)
 let depth=Math.min(.312*Math.hypot(dx,dz),f/h*.995)
 let margin=.5-.5*h*depth/f
 let x=w/2+f*Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),front)
 let y=h/2+f*(clamp(tilt*depth,-margin,margin)+v-.5)/depth
 if(!gl){x=w/2+Math.atan2(Math.sin((u-.5)*tau-yaw),Math.cos((u-.5)*tau-yaw))*f;y=h/2+(v-.5)*fallbackH}
+x+=offsetX
 el.hidden=x<20||x>w-20||y<80||y>h-125
 el.style.left=x+'px';el.style.top=y+'px'
 }}
