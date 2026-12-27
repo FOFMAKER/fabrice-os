@@ -5,8 +5,76 @@ const projects=[
 ['TeamFlow','Team scheduling · Product concept','Who’s away next week?','I designed a self-service alternative to a shared vacation spreadsheet. A team calendar shows absences while personal leave balances stay private.','The design lets people schedule time off directly, warns them if they go over their balance, and includes plans for calendar sync and reminders.']]
 let view='Room',section='',width,height,left,topPos,drag,center=.5,yaw=0,tilt=.04,px=0,pz=0,dirty=true,pins=[],last=0
 const pi=Math.PI,tau=pi*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),keys=new Set()
-const locations={Room:[['Lighting',.5,.302],['Desk',.473,.65],['Career',.152,.48],['Music',.295,.56],['Music',.701,.56],['Gallery',.844,.46],['Lounge',.831,.704]],Lounge:[['Desk',.207,.46],['About',.534,.456],['Music',.82,.7],['Lighting',.5,.15]],Desk:[],'360°':[['Desk',.508,.592],['Lounge',.75,.614],['Gallery',.755,.5],['Career',.26,.515],['Music',.37,.523],['Music',.622,.523],['Lighting',.5,.344],['Room',.095,.55],['Room',.914,.55]]}
-const shots={Room:'studio-room.webp',Desk:'studio-desk.webp',Lounge:'studio-couch.webp?v=display'}
+const locations={Room:[['Lighting',.5,.302],['Desk',.544,.652],['Career',.152,.48],['Music',.295,.56],['Music',.701,.56],['Gallery',.844,.46],['Lounge',.831,.704]],Lounge:[['Desk',.234,.535],['About',.534,.456],['Music',.82,.7],['Lighting',.5,.15]],Desk:[],'360°':[['Desk',.527,.59],['Lounge',.75,.614],['Gallery',.755,.5],['Career',.26,.515],['Music',.37,.523],['Music',.622,.523],['Lighting',.5,.344],['Room',.095,.55],['Room',.914,.55]]}
+// Hardware details use the supplied 556 x 428 rear and 328 x 935 side elevations.
+const hardware=document.createElement('canvas')
+hardware.setAttribute('aria-hidden','true')
+hardware.style.pointerEvents='none'
+photo.after(hardware)
+function metal(c,x,y,w,h,colors){
+ const fill=c.createLinearGradient(x,y,x+w,y+h)
+ colors.forEach((color,i)=>fill.addColorStop(i/(colors.length-1),color))
+ return fill
+}
+function part(c,x,y,w,h,r,fill){
+ c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
+}
+function backDetails(c,x,y,w,h){
+ c.save();c.translate(x,y);c.scale(w/556,h/428)
+ for(let i=0;i<4;i++){
+  part(c,81+i*13,293,6,13,3,'#c6cee0')
+  part(c,81+i*13,293,5,12,2.5,'#151b2c')
+ }
+ const silver=metal(c,0,218,0,207,['#7d8194','#ebedf9','#c9c9d6','#a7adbf','#848ca6'])
+ part(c,210,218,136,205,4,silver)
+ part(c,211,222,134,3,1,'#f6f6ff')
+ part(c,210,418,136,7,2,'#636c80')
+ part(c,211,419,134,3,1,'#e0deed')
+ part(c,258,277,40,58,20,'#dbddeb')
+ part(c,260,278,36,54,18,metal(c,0,278,0,54,['#494c59','#68697a','#9492a1','#ffe5db']))
+ part(c,265,285,26,26,13,'#242536')
+ c.restore()
+}
+function sideDisplay(c){
+ // Desk contact shadow, foot, angled support and the pivot at 3/4 panel height.
+ c.save();c.translate(258,316);c.scale(.217,.217)
+ c.shadowColor='#101831a0';c.shadowBlur=8;c.shadowOffsetY=3
+ part(c,-8,923,351,11,5,'#253048');c.restore()
+ c.save();c.translate(258,316);c.scale(.217,.217)
+ const silver=metal(c,0,0,0,935,['#f5f6ff','#b1bed7','#9daacd','#b4b8c8','#716e80'])
+ part(c,0,917,328,16,6,metal(c,0,917,0,17,['#f2e3db','#afadc1','#464758']))
+ c.fillStyle='#59657e';c.fill(new Path2D('M46 921L141 526L171 527L78 917Z'))
+ c.fillStyle=metal(c,40,550,65,370,['#eff3ff','#99abc9','#777e96','#c8c3d1'])
+ c.fill(new Path2D('M25 922Q40 921 43 906L134 526H165L75 905Q73 916 89 919Z'))
+ part(c,136,517,46,30,7,'#5f677f')
+ part(c,135,509,44,44,22,'#5a617a')
+ part(c,138,512,38,38,19,metal(c,140,515,33,30,['#fbfcff','#8494af','#e1e4f7','#788298']))
+ part(c,180,0,38,707,6,silver)
+ part(c,180,4,3,698,1,'#d7e1fa')
+ part(c,215,3,4,702,1,'#101526')
+ part(c,181,3,33,5,2,'#fff5ed')
+ part(c,181,699,33,5,2,'#656e85')
+ c.restore()
+}
+function displayLayer(v){
+ hardware.hidden=v==='360°'
+ if(hardware.hidden)return
+ const [x,y,w,h]=v==='Room'?[742,490,178,144]:v==='Desk'?[730,670,212,150]:[230,300,140,250]
+ Object.assign(hardware.style,{left:x/1672*100+'%',top:y/941*100+'%',width:w/1672*100+'%',height:h/941*100+'%'})
+ hardware.width=w*3;hardware.height=h*3
+ const c=hardware.getContext('2d')
+ c.scale(3,3);c.translate(-x,-y)
+ if(v==='Room')backDetails(c,751,497,157,126)
+ else if(v==='Lounge')sideDisplay(c)
+ else {
+  c.save();c.beginPath();c.rect(790,676,90,30);c.clip()
+  part(c,811,643,50,50,25,'#dadbe6')
+  part(c,813,642,46,48,23,metal(c,0,675,0,16,['#4f5166','#bbbfd6','#e4e5fa']))
+  c.restore()
+ }
+}
+
+const shots={Room:'studio-room.webp',Desk:'studio-desk.webp',Lounge:'studio-lounge.webp'}
 Object.values(shots).forEach(src=>{let im=new Image();im.src=src})
 // Keep the right speaker anchored to the same wall coordinates during pans.
 const rightSpeaker=document.createElement('div')
@@ -37,9 +105,9 @@ $('#markers').hidden=!!s;$('#zoom').hidden=walk.hidden=turn.hidden=view!=='360°
 }
 function visit(v){
 if(v==='More'){openPanel(section==='Menu'?'':'Menu');return}
-rightSpeaker.hidden=v!=='Room';view=v;document.body.dataset.view=v;center=v==='Lounge'?.62:.5;drag=null;keys.clear();px=pz=0;yaw=v==='360°'?-.0266:0;tilt=.04
+rightSpeaker.hidden=v!=='Room';view=v;document.body.dataset.view=v;center=v==='Lounge'&&innerWidth<innerHeight?.62:.5;drag=null;keys.clear();px=pz=0;yaw=v==='360°'?-.0266:0;tilt=.04
 const pano=v==='360°';if(pano)resetView();scene.hidden=pano;canvas.hidden=!pano;$('#bg').hidden=pano
-if(!pano){photo.src=shots[v];photo.alt={Desk:'View from the chair facing the Apple Studio Display',Room:'Studio 01 from the entrance',Lounge:'Seated view from the sofa next to a pair of headphones'}[v];$('#bg').style.backgroundImage='url('+shots[v]+')'}
+displayLayer(v);if(!pano){photo.src=shots[v];photo.alt={Desk:'View from the chair facing the Apple Studio Display',Room:'Studio 01 from the entrance',Lounge:'Seated view from the sofa next to a pair of headphones'}[v];$('#bg').style.backgroundImage='url('+shots[v]+')'}
 glow.style.left='50%';glow.style.top=({Desk:'.10',Room:'.30',Lounge:'.15'}[v]*100)+'%';screenEl.hidden=v!=='Desk'
 $('#markers').replaceChildren()
 pins=locations[v].map(([name,u,vv])=>{let el=button('#markers',icon(4)+'<span>'+name+'</span>',()=>name in locations?visit(name):openPanel(name));el.className='pin';el.setAttribute('aria-label',name);return {el,u,v:vv}})
@@ -81,6 +149,7 @@ const layer=document.createElement('canvas')
 layer.width=panorama.naturalWidth;layer.height=panorama.naturalHeight
 const paint=layer.getContext('2d')
 paint.drawImage(panorama,0,0)
+backDetails(paint,828,443,105,88)
 paint.setTransform(-1,0,0,1,1759,0)
 paint.drawImage(panorama,634,434,42,57,634,434,42,57)
 if(!gl){canvas.style.background='url('+layer.toDataURL()+') no-repeat';ready=dirty=true;return}
