@@ -48,6 +48,35 @@ export const PARKR = {
   tags: ["Next.js", "SwiftUI", "Supabase", "Realtime", "QR"],
 };
 
+export const WORK = [
+  {
+    date: "2025 — now",
+    company: "IBM",
+    rows: [
+      ["Designing enterprise experiences that make complex systems feel obvious", "Product · UX"],
+      ["Turning operational workflows into products people actually finish", "Enterprise"],
+      ["Pairing AI into real customer problems, not demos", "AI · HCD"],
+    ] as [string, string][],
+  },
+];
+
+export const INDEPENDENT_LINE =
+  "Products I designed and built independently, separate from professional employment.";
+
+/** Name-only entries. No dates, statuses, features, or links exist in this repo. */
+export const NAMED_INDEPENDENT = [
+  {
+    id: "sphere",
+    name: "Sphere Score Board App",
+    line: "Score board app.",
+  },
+  {
+    id: "maas",
+    name: "MaaS Device Inventory Management",
+    line: "Device inventory management.",
+  },
+] as const;
+
 export const STORIES: Story[] = [
   {
     id: "thats-my-fit",

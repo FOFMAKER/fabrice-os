@@ -8,12 +8,15 @@ import { useFolioTheme } from "@/hooks/use-folio-theme";
 import {
   BOOK,
   GITHUB_PROFILE,
+  INDEPENDENT_LINE,
   JOURNEY,
+  NAMED_INDEPENDENT,
   PARKR,
   PRINCIPLES,
   PROCESS,
   RESUME_HREF,
   STORIES,
+  WORK,
   WRITING,
 } from "@/lib/career-os";
 
@@ -71,35 +74,19 @@ function AppStoreBadge({ href }: { href: string }) {
   );
 }
 
-const WORK = [
-  {
-    date: "2025 — now",
-    company: "IBM",
-    rows: [
-      ["Designing enterprise experiences that make complex systems feel obvious", "Product · UX"],
-      ["Turning operational workflows into products people actually finish", "Enterprise"],
-      ["Pairing AI into real customer problems, not demos", "AI · HCD"],
-    ],
-  },
-  {
-    date: "2025 — now",
-    company: "Park'r",
-    rows: [
-      ["QR occupancy product: I just parked / I am leaving, live count", "Product"],
-      ["Floor + spot memory so drivers can find the car", "iOS · UX"],
-      ["Admin surface for lots, capacity, and event log", "Systems"],
-    ],
-  },
-];
-
 const COMMANDS = [
   { cmd: "whoami", out: "Fabrice Fidel — Product Designer, Product Builder", target: null },
   { cmd: "studio", out: "→ Enter Studio 01", target: "studio" },
   { cmd: "bots", out: "→ HomePilot · Kilo · BusySignal", target: "bots" },
-  { cmd: "work", out: "→ 2 roles · IBM, Park'r", target: "work" },
+  { cmd: "work", out: "→ IBM", target: "work" },
+  {
+    cmd: "independent",
+    out: "→ Park'r · Sphere Score Board App · That's My Fit · MaaS",
+    target: "independent",
+  },
   { cmd: "now", out: "→ Park'r is live on the App Store", target: "now" },
   { cmd: "parkr", out: "→ scan → parked → find the car", target: "product" },
-  { cmd: "stories", out: "→ Park'r shipped · That's My Fit in beta", target: "stories" },
+  { cmd: "stories", out: "→ That's My Fit in beta", target: "stories" },
   { cmd: "thinking", out: "→ listen → frame → make → validate → learn", target: "thinking" },
   { cmd: "journey", out: "→ Apple → IBM → product design and product building", target: "journey" },
   { cmd: "writing", out: "→ 4 drafts in progress", target: "writing" },
@@ -112,14 +99,21 @@ const COMMANDS = [
 const PALETTE_JUMPS: [string, string][] = [
   ["Jump to studio", "studio"],
   ["Jump to work", "work"],
+  ["Jump to independent products", "independent"],
   ["Jump to Park'r", "product"],
-  ["Jump to product stories", "stories"],
+  ["Jump to Sphere Score Board App", "sphere"],
+  ["Jump to That's My Fit", "stories"],
+  ["Jump to MaaS Device Inventory Management", "maas"],
   ["Jump to product thinking", "thinking"],
   ["Jump to career journey", "journey"],
   ["Jump to writing", "writing"],
   ["Jump to product book", "book"],
   ["Jump to about", "about"],
 ];
+
+const SPHERE = NAMED_INDEPENDENT.find((p) => p.id === "sphere")!;
+const MAAS = NAMED_INDEPENDENT.find((p) => p.id === "maas")!;
+const FIT = STORIES.find((s) => s.id === "thats-my-fit")!;
 
 function Index() {
   const { light, setLight } = useFolioTheme();
@@ -340,126 +334,133 @@ function Index() {
           ))}
         </div>
 
-        <SectionLabel label="PRODUCT" id="product" />
-        <div className="mt-6">
-          <div className="flex items-baseline gap-3">
-            <h3 className="text-[15px] font-medium">{PARKR.name}</h3>
-            <a
-              href={PARKR.href}
-              target="_blank"
-              rel="noreferrer"
-              className="link-underline font-mono text-[12px]"
-            >
-              live ↗
-            </a>
-          </div>
-          <p className="mt-3 text-[15px] leading-6">{PARKR.line}</p>
-          <p className="mt-3 text-[15px] leading-6 text-muted-ink">{PARKR.problem}</p>
-
-          <p className="mt-6 font-mono text-[11px] tracking-[0.08em] text-muted-ink">
-            WHAT SHIPPED
-          </p>
-          <p className="mt-2 text-[15px] leading-6">{PARKR.shipped}</p>
-
-          <ol className="mt-6 space-y-4">
-            {PARKR.loop.map(([step, line], i) => (
-              <li key={step} className="flex gap-4">
-                <span className="w-[18px] shrink-0 font-mono text-[12px] leading-6 text-muted-ink">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-medium leading-6">{step}</p>
-                  <p className="mt-1 text-[15px] leading-6 text-muted-ink">{line}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-lg border border-line bg-surface/50 px-3 py-3">
-              <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">DRIVER</p>
-              <p className="mt-2 text-[13px] text-muted-ink">estimated occupancy</p>
-              <div className="mt-2 h-px bg-line">
-                <div className="h-px w-2/3 bg-ink/70" />
-              </div>
-              <p className="mt-3 font-mono text-[12px]">I Just Parked</p>
-              <p className="mt-1 font-mono text-[12px] text-muted-ink">I Am Leaving</p>
+        <SectionLabel label="INDEPENDENT PRODUCT DEVELOPMENT" id="independent" />
+        <p className="mt-5 text-[15px] leading-6 text-muted-ink">{INDEPENDENT_LINE}</p>
+        <div className="mt-8 space-y-8">
+          <div id="product" className="scroll-mt-16">
+            <div className="flex items-baseline gap-3">
+              <h3 className="text-[15px] font-medium">{PARKR.name}</h3>
+              <a
+                href={PARKR.href}
+                target="_blank"
+                rel="noreferrer"
+                className="link-underline font-mono text-[12px]"
+              >
+                live ↗
+              </a>
             </div>
-            <div className="rounded-lg border border-line bg-surface/50 px-3 py-3">
-              <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">MEMORY</p>
-              <p className="mt-2 text-[13px]">Floor · spot · note</p>
-              <p className="mt-3 font-mono text-[12px]">Find my floor</p>
-              <p className="mt-1 font-mono text-[12px] text-muted-ink">recalled on return</p>
-            </div>
-          </div>
+            <p className="mt-3 text-[15px] leading-6">{PARKR.line}</p>
+            <p className="mt-3 text-[15px] leading-6 text-muted-ink">{PARKR.problem}</p>
 
-          <p className="mt-5 text-[15px] leading-6">{PARKR.owned}</p>
-          <AppStoreBadge href={PARKR.href} />
+            <p className="mt-6 font-mono text-[11px] tracking-[0.08em] text-muted-ink">
+              WHAT SHIPPED
+            </p>
+            <p className="mt-2 text-[15px] leading-6">{PARKR.shipped}</p>
 
-          <p className="mt-8 font-mono text-[11px] tracking-[0.08em] text-muted-ink">WHAT'S NEXT</p>
-          <p className="mt-2 text-[15px] leading-6 text-muted-ink">{PARKR.next}</p>
-          <p className="mt-3 text-[14px] leading-[22px] text-muted-ink">{PARKR.note}</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {PARKR.tags.map((t) => (
-              <span key={t} className="chip cursor-default">
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <SectionLabel label="PRODUCT STORIES" id="stories" />
-        <div className="mt-6 space-y-6">
-          {STORIES.map((s, idx) => {
-            const isOpen = openStory === s.id;
-            return (
-              <div key={s.id} className={idx > 0 ? "dotted-rule pt-6" : ""}>
-                <button
-                  onClick={() => setOpenStory(isOpen ? null : s.id)}
-                  aria-expanded={isOpen}
-                  aria-controls={`story-${s.id}`}
-                  className="flex w-full items-baseline gap-4 text-left"
-                >
-                  <span className="flex-1 text-[15px] font-medium leading-6">{s.name}</span>
-                  <span className="shrink-0 font-mono text-[12px] text-muted-ink">
-                    {isOpen ? "− close" : "+ open"}
+            <ol className="mt-6 space-y-4">
+              {PARKR.loop.map(([step, line], i) => (
+                <li key={step} className="flex gap-4">
+                  <span className="w-[18px] shrink-0 font-mono text-[12px] leading-6 text-muted-ink">
+                    {String(i + 1).padStart(2, "0")}
                   </span>
-                </button>
-                <p className="mt-2 text-[15px] leading-6 text-muted-ink">{s.summary}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  {s.tags.map((t) => (
-                    <span key={t} className="chip cursor-default">
-                      {t}
-                    </span>
-                  ))}
-                  <span className="font-mono text-[12px] text-muted-ink">{s.status}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[15px] font-medium leading-6">{step}</p>
+                    <p className="mt-1 text-[15px] leading-6 text-muted-ink">{line}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="rounded-lg border border-line bg-surface/50 px-3 py-3">
+                <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">DRIVER</p>
+                <p className="mt-2 text-[13px] text-muted-ink">estimated occupancy</p>
+                <div className="mt-2 h-px bg-line">
+                  <div className="h-px w-2/3 bg-ink/70" />
                 </div>
-                {isOpen && (
-                  <dl
-                    id={`story-${s.id}`}
-                    className="mt-5 space-y-4 rounded-lg border border-line bg-surface/50 px-4 py-4"
-                  >
-                    {(
-                      [
-                        ["Problem", s.detail.problem],
-                        ["Product hypothesis", s.detail.hypothesis],
-                        ["What I owned", s.detail.owned],
-                        ["Current stage", s.detail.stage],
-                        ["Behind the product", s.detail.behind],
-                      ] as [string, string][]
-                    ).map(([k, v]) => (
-                      <div key={k}>
-                        <dt className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">
-                          {k.toUpperCase()}
-                        </dt>
-                        <dd className="mt-1.5 text-[14px] leading-[22px]">{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
+                <p className="mt-3 font-mono text-[12px]">I Just Parked</p>
+                <p className="mt-1 font-mono text-[12px] text-muted-ink">I Am Leaving</p>
               </div>
-            );
-          })}
+              <div className="rounded-lg border border-line bg-surface/50 px-3 py-3">
+                <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">MEMORY</p>
+                <p className="mt-2 text-[13px]">Floor · spot · note</p>
+                <p className="mt-3 font-mono text-[12px]">Find my floor</p>
+                <p className="mt-1 font-mono text-[12px] text-muted-ink">recalled on return</p>
+              </div>
+            </div>
+
+            <p className="mt-5 text-[15px] leading-6">{PARKR.owned}</p>
+            <AppStoreBadge href={PARKR.href} />
+
+            <p className="mt-8 font-mono text-[11px] tracking-[0.08em] text-muted-ink">
+              WHAT'S NEXT
+            </p>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">{PARKR.next}</p>
+            <p className="mt-3 text-[14px] leading-[22px] text-muted-ink">{PARKR.note}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {PARKR.tags.map((t) => (
+                <span key={t} className="chip cursor-default">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div id={SPHERE.id} className="dotted-rule scroll-mt-16 pt-8">
+            <h3 className="text-[15px] font-medium leading-6">{SPHERE.name}</h3>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">{SPHERE.line}</p>
+          </div>
+
+          <div id="stories" className="dotted-rule scroll-mt-16 pt-8">
+            <button
+              onClick={() => setOpenStory(openStory === FIT.id ? null : FIT.id)}
+              aria-expanded={openStory === FIT.id}
+              aria-controls={`story-${FIT.id}`}
+              className="flex w-full items-baseline gap-4 text-left"
+            >
+              <span className="flex-1 text-[15px] font-medium leading-6">{FIT.name}</span>
+              <span className="shrink-0 font-mono text-[12px] text-muted-ink">
+                {openStory === FIT.id ? "− close" : "+ open"}
+              </span>
+            </button>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">{FIT.summary}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {FIT.tags.map((t) => (
+                <span key={t} className="chip cursor-default">
+                  {t}
+                </span>
+              ))}
+              <span className="font-mono text-[12px] text-muted-ink">{FIT.status}</span>
+            </div>
+            {openStory === FIT.id && (
+              <dl
+                id={`story-${FIT.id}`}
+                className="mt-5 space-y-4 rounded-lg border border-line bg-surface/50 px-4 py-4"
+              >
+                {(
+                  [
+                    ["Problem", FIT.detail.problem],
+                    ["Product hypothesis", FIT.detail.hypothesis],
+                    ["What I owned", FIT.detail.owned],
+                    ["Current stage", FIT.detail.stage],
+                    ["Behind the product", FIT.detail.behind],
+                  ] as [string, string][]
+                ).map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">
+                      {k.toUpperCase()}
+                    </dt>
+                    <dd className="mt-1.5 text-[14px] leading-[22px]">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+
+          <div id={MAAS.id} className="dotted-rule scroll-mt-16 pt-8">
+            <h3 className="text-[15px] font-medium leading-6">{MAAS.name}</h3>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">{MAAS.line}</p>
+          </div>
         </div>
 
         <SectionLabel label="PRODUCT THINKING" id="thinking" />
