@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { FolioMain, SectionLabel, SiteHeader } from "@/components/folio";
 import { useFolioTheme } from "@/hooks/use-folio-theme";
+import { X_PROFILE } from "@/lib/bots";
 import {
   BOOK,
   CLIENT_WORK,
@@ -22,7 +23,7 @@ import {
 } from "@/lib/career-os";
 
 const BRAND =
-  "I design enterprise experiences that transform complex technology into intuitive products people enjoy using.";
+  "I engineer systems, design experiences, and build products that make complex technology feel simple.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -92,7 +93,7 @@ const COMMANDS = [
   },
   { cmd: "now", out: "→ Park'r is live on the App Store", target: "now" },
   { cmd: "parkr", out: "→ scan → parked → find the car", target: "product" },
-  { cmd: "stories", out: "→ That's My Fit in beta", target: "stories" },
+  { cmd: "stories", out: "→ That's My Fit in beta", target: "thats-my-fit" },
   { cmd: "thinking", out: "→ listen → frame → make → validate → learn", target: "thinking" },
   { cmd: "journey", out: "→ Apple → IBM → product design and product building", target: "journey" },
   { cmd: "writing", out: "→ 4 drafts in progress", target: "writing" },
@@ -109,7 +110,7 @@ const PALETTE_JUMPS: [string, string][] = [
   ["Jump to independent products", "independent"],
   ["Jump to Park'r", "product"],
   ["Jump to Sphere Score Board App", "sphere"],
-  ["Jump to That's My Fit", "stories"],
+  ["Jump to That's My Fit", "thats-my-fit"],
   ["Jump to MaaS Device Inventory Management", "maas"],
   ["Jump to product thinking", "thinking"],
   ["Jump to career journey", "journey"],
@@ -247,22 +248,28 @@ function Index() {
         <section className="mt-12 space-y-5 text-[15px] leading-6">
           <p>{BRAND}</p>
           <p className="text-muted-ink">
-            Combining enterprise technology, AI, and human-centered design to solve real customer
-            problems.
+            At the intersection of engineering, software, design, and AI, I explore not only how
+            technology works, but how it looks, feels, and fits into people's lives.
           </p>
           <p className="text-muted-ink">
-            In the open I’m shipping{" "}
+            I recently shipped{" "}
             <a href="#product" className="link-underline">
               Park'r
             </a>
-            , a live parking product that turns a QR scan into occupancy, floor memory, and a way
-            back to your car, plus public{" "}
+            . I'm currently building{" "}
+            <a href="#thats-my-fit" className="link-underline">
+              That's My Fit
+            </a>{" "}
+            and public{" "}
             <Link to="/bots" className="link-underline">
               Grok Bots
             </Link>
-            . Say hi on{" "}
-            <a href={GITHUB_PROFILE} target="_blank" rel="noreferrer" className="link-underline">
-              GitHub
+            . Always curious, always refining, always building.
+          </p>
+          <p className="text-muted-ink">
+            Say hi on{" "}
+            <a href={X_PROFILE} target="_blank" rel="noreferrer" className="link-underline">
+              X
             </a>{" "}
             or{" "}
             <a href="mailto:febreazy@gmail.com" className="link-underline">
@@ -451,7 +458,7 @@ function Index() {
             <p className="mt-2 text-[15px] leading-6 text-muted-ink">{SPHERE.line}</p>
           </div>
 
-          <div id="stories" className="dotted-rule scroll-mt-16 pt-8">
+          <div id="thats-my-fit" className="dotted-rule scroll-mt-16 pt-8">
             <button
               onClick={() => setOpenStory(openStory === FIT.id ? null : FIT.id)}
               aria-expanded={openStory === FIT.id}
@@ -736,7 +743,7 @@ function Index() {
                     value={`Open story ${s.name}`}
                     onSelect={() => {
                       setOpenStory(s.id);
-                      jump("stories");
+                      jump("thats-my-fit");
                     }}
                     className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
                   >
