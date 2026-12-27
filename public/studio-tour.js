@@ -5,8 +5,8 @@ const projects=[
 ['TeamFlow','Team scheduling · Product concept','Who’s away next week?','I designed a self-service alternative to a shared vacation spreadsheet. A team calendar shows absences while personal leave balances stay private.','The design lets people schedule time off directly, warns them if they go over their balance, and includes plans for calendar sync and reminders.']]
 let view='Room',section='',width,height,left,topPos,drag,center=.5,yaw=0,tilt=.04,px=0,pz=0,dirty=true,pins=[],last=0
 const pi=Math.PI,tau=pi*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),keys=new Set()
-const locations={Room:[['Lighting',.5,.302],['Desk',.473,.65],['Career',.152,.48],['Music',.295,.56],['Music',.701,.56],['Gallery',.844,.46],['Lounge',.831,.704]],Lounge:[['Desk',.207,.46],['About',.534,.456],['Music',.82,.7],['Lighting',.5,.15]],Desk:[],'360°':[['Desk',.508,.592],['Lounge',.75,.614],['Gallery',.755,.5],['Career',.26,.515],['Music',.37,.523],['Music',.622,.523],['Lighting',.5,.344],['Room',.095,.55],['Room',.914,.55]]}
-const shots={Room:'studio-room.webp',Desk:'studio-desk.webp',Lounge:'studio-couch.webp?v=display'}
+const locations={Room:[['Lighting',.5,.302],['Desk',.473,.65],['Career',.152,.48],['Music',.295,.56],['Music',.701,.56],['Gallery',.844,.46],['Lounge',.831,.704]],Lounge:[['Desk',.185,.478],['About',.534,.456],['Music',.82,.7],['Lighting',.5,.15]],Desk:[],'360°':[['Desk',.508,.592],['Lounge',.75,.614],['Gallery',.755,.5],['Career',.26,.515],['Music',.37,.523],['Music',.622,.523],['Lighting',.5,.344],['Room',.095,.55],['Room',.914,.55]]}
+const shots={Room:'studio-room.webp',Desk:'studio-desk.webp',Lounge:'studio-couch.webp?v=matched'}
 Object.values(shots).forEach(src=>{let im=new Image();im.src=src})
 // Keep the right speaker anchored to the same wall coordinates during pans.
 const rightSpeaker=document.createElement('div')
@@ -37,7 +37,7 @@ $('#markers').hidden=!!s;$('#zoom').hidden=walk.hidden=turn.hidden=view!=='360°
 }
 function visit(v){
 if(v==='More'){openPanel(section==='Menu'?'':'Menu');return}
-rightSpeaker.hidden=v!=='Room';view=v;document.body.dataset.view=v;center=v==='Lounge'?.62:.5;drag=null;keys.clear();px=pz=0;yaw=v==='360°'?-.0266:0;tilt=.04
+rightSpeaker.hidden=v!=='Room';view=v;document.body.dataset.view=v;center=v==='Lounge'&&innerWidth<innerHeight?.62:.5;drag=null;keys.clear();px=pz=0;yaw=v==='360°'?-.0266:0;tilt=.04
 const pano=v==='360°';if(pano)resetView();scene.hidden=pano;canvas.hidden=!pano;$('#bg').hidden=pano
 if(!pano){photo.src=shots[v];photo.alt={Desk:'View from the chair facing the Apple Studio Display',Room:'Studio 01 from the entrance',Lounge:'Seated view from the sofa next to a pair of headphones'}[v];$('#bg').style.backgroundImage='url('+shots[v]+')'}
 glow.style.left='50%';glow.style.top=({Desk:'.10',Room:'.30',Lounge:'.15'}[v]*100)+'%';screenEl.hidden=v!=='Desk'
