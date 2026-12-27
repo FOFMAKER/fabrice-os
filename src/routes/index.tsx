@@ -5,20 +5,28 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { FolioMain, SectionLabel, SiteHeader } from "@/components/folio";
 import { useFolioTheme } from "@/hooks/use-folio-theme";
+import { X_PROFILE } from "@/lib/bots";
 import {
   BOOK,
+  CLIENT_WORK,
   GITHUB_PROFILE,
+  INDEPENDENT_GROK_BOTS,
+  INDEPENDENT_LINE,
   JOURNEY,
+  NAMED_INDEPENDENT,
   PARKR,
   PRINCIPLES,
   PROCESS,
   RESUME_HREF,
+  SNEEKAPEEK,
   STORIES,
+  STUDIO_01,
+  WORK,
   WRITING,
 } from "@/lib/career-os";
 
 const BRAND =
-  "I design enterprise experiences that transform complex technology into intuitive products people enjoy using.";
+  "I engineer systems, design experiences, and build products that make complex technology feel simple.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -71,35 +79,25 @@ function AppStoreBadge({ href }: { href: string }) {
   );
 }
 
-const WORK = [
-  {
-    date: "2025 — now",
-    company: "IBM",
-    rows: [
-      ["Designing enterprise experiences that make complex systems feel obvious", "Product · UX"],
-      ["Turning operational workflows into products people actually finish", "Enterprise"],
-      ["Pairing AI into real customer problems, not demos", "AI · HCD"],
-    ],
-  },
-  {
-    date: "2025 — now",
-    company: "Park'r",
-    rows: [
-      ["QR occupancy product: I just parked / I am leaving, live count", "Product"],
-      ["Floor + spot memory so drivers can find the car", "iOS · UX"],
-      ["Admin surface for lots, capacity, and event log", "Systems"],
-    ],
-  },
-];
-
 const COMMANDS = [
   { cmd: "whoami", out: "Fabrice Fidel — Product Designer, Product Builder", target: null },
   { cmd: "studio", out: "→ Enter Studio 01", target: "studio" },
   { cmd: "bots", out: "→ HomePilot · Kilo · BusySignal", target: "bots" },
-  { cmd: "work", out: "→ 2 roles · IBM, Park'r", target: "work" },
+  { cmd: "work", out: "→ IBM", target: "work" },
+  {
+    cmd: "clients",
+    out: "→ Hunger Next Door · Flow Wellness · Isaac Quintanilla",
+    target: "clients",
+  },
+  {
+    cmd: "independent",
+    out: "→ Park'r · sneekapeek · Sphere · That's My Fit · MaaS · Grok Bots · Studio 01",
+    target: "independent",
+  },
   { cmd: "now", out: "→ Park'r is live on the App Store", target: "now" },
-  { cmd: "parkr", out: "→ scan → parked → find the car", target: "product" },
-  { cmd: "stories", out: "→ Park'r shipped · That's My Fit in beta", target: "stories" },
+  { cmd: "parkr", out: "→ arrive → select floor → occupancy updates", target: "product" },
+  { cmd: "sneekapeek", out: "→ private previews before launch", target: "sneekapeek" },
+  { cmd: "stories", out: "→ That's My Fit in beta", target: "thats-my-fit" },
   { cmd: "thinking", out: "→ listen → frame → make → validate → learn", target: "thinking" },
   { cmd: "journey", out: "→ Apple → IBM → product design and product building", target: "journey" },
   { cmd: "writing", out: "→ 4 drafts in progress", target: "writing" },
@@ -112,14 +110,25 @@ const COMMANDS = [
 const PALETTE_JUMPS: [string, string][] = [
   ["Jump to studio", "studio"],
   ["Jump to work", "work"],
+  ["Jump to client work", "clients"],
+  ["Jump to independent products", "independent"],
   ["Jump to Park'r", "product"],
-  ["Jump to product stories", "stories"],
+  ["Jump to sneekapeek.build", "sneekapeek"],
+  ["Jump to Sphere Score Board App", "sphere"],
+  ["Jump to That's My Fit", "thats-my-fit"],
+  ["Jump to MaaS Device Inventory Management", "maas"],
+  ["Jump to Grok Bots", "grok-bots"],
+  ["Jump to Studio 01", "studio-01"],
   ["Jump to product thinking", "thinking"],
   ["Jump to career journey", "journey"],
   ["Jump to writing", "writing"],
   ["Jump to product book", "book"],
   ["Jump to about", "about"],
 ];
+
+const SPHERE = NAMED_INDEPENDENT.find((p) => p.id === "sphere")!;
+const MAAS = NAMED_INDEPENDENT.find((p) => p.id === "maas")!;
+const FIT = STORIES.find((s) => s.id === "thats-my-fit")!;
 
 function Index() {
   const { light, setLight } = useFolioTheme();
@@ -246,22 +255,28 @@ function Index() {
         <section className="mt-12 space-y-5 text-[15px] leading-6">
           <p>{BRAND}</p>
           <p className="text-muted-ink">
-            Combining enterprise technology, AI, and human-centered design to solve real customer
-            problems.
+            At the intersection of engineering, software, design, and AI, I explore not only how
+            technology works, but how it looks, feels, and fits into people's lives.
           </p>
           <p className="text-muted-ink">
-            In the open I’m shipping{" "}
+            I recently shipped{" "}
             <a href="#product" className="link-underline">
               Park'r
             </a>
-            , a live parking product that turns a QR scan into occupancy, floor memory, and a way
-            back to your car, plus public{" "}
+            . I'm currently building{" "}
+            <a href="#thats-my-fit" className="link-underline">
+              That's My Fit
+            </a>{" "}
+            and public{" "}
             <Link to="/bots" className="link-underline">
               Grok Bots
             </Link>
-            . Say hi on{" "}
-            <a href={GITHUB_PROFILE} target="_blank" rel="noreferrer" className="link-underline">
-              GitHub
+            . Always curious, always refining, always building.
+          </p>
+          <p className="text-muted-ink">
+            Say hi on{" "}
+            <a href={X_PROFILE} target="_blank" rel="noreferrer" className="link-underline">
+              X
             </a>{" "}
             or{" "}
             <a href="mailto:febreazy@gmail.com" className="link-underline">
@@ -304,9 +319,8 @@ function Index() {
 
         <SectionLabel label="NOW" id="now" />
         <div className="mt-5 text-[15px] leading-6 text-muted-ink">
-          <span className="text-ink">Park'r is live on the App Store.</span> Scan → parked → find
-          the car. Next: occupancy as a confidence signal, and updates to the live occupancy
-          surface.
+          <span className="text-ink">Park'r is live on the App Store.</span> Arrive → select a floor
+          → the live occupancy surface updates. Next: occupancy as a confidence signal.
         </div>
 
         <SectionLabel label="WORK" id="work" />
@@ -340,126 +354,212 @@ function Index() {
           ))}
         </div>
 
-        <SectionLabel label="PRODUCT" id="product" />
-        <div className="mt-6">
-          <div className="flex items-baseline gap-3">
-            <h3 className="text-[15px] font-medium">{PARKR.name}</h3>
-            <a
-              href={PARKR.href}
-              target="_blank"
-              rel="noreferrer"
-              className="link-underline font-mono text-[12px]"
+        <SectionLabel label="CLIENT WORK" id="clients" />
+        <div className="mt-6 space-y-8">
+          {CLIENT_WORK.map((site, idx) => (
+            <div
+              key={site.id}
+              id={site.id}
+              className={idx > 0 ? "dotted-rule scroll-mt-16 pt-8" : "scroll-mt-16"}
             >
-              live ↗
-            </a>
-          </div>
-          <p className="mt-3 text-[15px] leading-6">{PARKR.line}</p>
-          <p className="mt-3 text-[15px] leading-6 text-muted-ink">{PARKR.problem}</p>
-
-          <p className="mt-6 font-mono text-[11px] tracking-[0.08em] text-muted-ink">
-            WHAT SHIPPED
-          </p>
-          <p className="mt-2 text-[15px] leading-6">{PARKR.shipped}</p>
-
-          <ol className="mt-6 space-y-4">
-            {PARKR.loop.map(([step, line], i) => (
-              <li key={step} className="flex gap-4">
-                <span className="w-[18px] shrink-0 font-mono text-[12px] leading-6 text-muted-ink">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-medium leading-6">{step}</p>
-                  <p className="mt-1 text-[15px] leading-6 text-muted-ink">{line}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-lg border border-line bg-surface/50 px-3 py-3">
-              <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">DRIVER</p>
-              <p className="mt-2 text-[13px] text-muted-ink">estimated occupancy</p>
-              <div className="mt-2 h-px bg-line">
-                <div className="h-px w-2/3 bg-ink/70" />
+              <div className="flex items-baseline gap-3">
+                <h3 className="text-[15px] font-medium leading-6">
+                  <a
+                    href={site.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="grow-underline inline-block text-ink no-underline"
+                  >
+                    {site.name}
+                  </a>
+                </h3>
+                <a
+                  href={site.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="link-underline font-mono text-[12px]"
+                >
+                  live ↗
+                </a>
               </div>
-              <p className="mt-3 font-mono text-[12px]">I Just Parked</p>
-              <p className="mt-1 font-mono text-[12px] text-muted-ink">I Am Leaving</p>
+              <p className="mt-2 text-[15px] leading-6 text-muted-ink">{site.line}</p>
             </div>
-            <div className="rounded-lg border border-line bg-surface/50 px-3 py-3">
-              <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">MEMORY</p>
-              <p className="mt-2 text-[13px]">Floor · spot · note</p>
-              <p className="mt-3 font-mono text-[12px]">Find my floor</p>
-              <p className="mt-1 font-mono text-[12px] text-muted-ink">recalled on return</p>
-            </div>
-          </div>
-
-          <p className="mt-5 text-[15px] leading-6">{PARKR.owned}</p>
-          <AppStoreBadge href={PARKR.href} />
-
-          <p className="mt-8 font-mono text-[11px] tracking-[0.08em] text-muted-ink">WHAT'S NEXT</p>
-          <p className="mt-2 text-[15px] leading-6 text-muted-ink">{PARKR.next}</p>
-          <p className="mt-3 text-[14px] leading-[22px] text-muted-ink">{PARKR.note}</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {PARKR.tags.map((t) => (
-              <span key={t} className="chip cursor-default">
-                {t}
-              </span>
-            ))}
-          </div>
+          ))}
         </div>
 
-        <SectionLabel label="PRODUCT STORIES" id="stories" />
-        <div className="mt-6 space-y-6">
-          {STORIES.map((s, idx) => {
-            const isOpen = openStory === s.id;
-            return (
-              <div key={s.id} className={idx > 0 ? "dotted-rule pt-6" : ""}>
-                <button
-                  onClick={() => setOpenStory(isOpen ? null : s.id)}
-                  aria-expanded={isOpen}
-                  aria-controls={`story-${s.id}`}
-                  className="flex w-full items-baseline gap-4 text-left"
-                >
-                  <span className="flex-1 text-[15px] font-medium leading-6">{s.name}</span>
-                  <span className="shrink-0 font-mono text-[12px] text-muted-ink">
-                    {isOpen ? "− close" : "+ open"}
+        <SectionLabel label="INDEPENDENT PRODUCT DEVELOPMENT" id="independent" />
+        <p className="mt-5 text-[15px] leading-6 text-muted-ink">{INDEPENDENT_LINE}</p>
+        <div className="mt-8 space-y-8">
+          <div id="product" className="scroll-mt-16">
+            <div className="flex items-baseline gap-3">
+              <h3 className="text-[15px] font-medium">{PARKR.name}</h3>
+              <a
+                href={PARKR.href}
+                target="_blank"
+                rel="noreferrer"
+                className="link-underline font-mono text-[12px]"
+              >
+                live ↗
+              </a>
+            </div>
+            <p className="mt-3 text-[15px] leading-6">{PARKR.line}</p>
+            <p className="mt-3 text-[15px] leading-6 text-muted-ink">{PARKR.problem}</p>
+
+            <p className="mt-6 font-mono text-[11px] tracking-[0.08em] text-muted-ink">
+              WHAT SHIPPED
+            </p>
+            <p className="mt-2 text-[15px] leading-6">{PARKR.shipped}</p>
+            <p className="mt-3 text-[15px] leading-6 text-muted-ink">{PARKR.firstPhase}</p>
+
+            <ol className="mt-6 space-y-4">
+              {PARKR.loop.map(([step, line], i) => (
+                <li key={step} className="flex gap-4">
+                  <span className="w-[18px] shrink-0 font-mono text-[12px] leading-6 text-muted-ink">
+                    {String(i + 1).padStart(2, "0")}
                   </span>
-                </button>
-                <p className="mt-2 text-[15px] leading-6 text-muted-ink">{s.summary}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  {s.tags.map((t) => (
-                    <span key={t} className="chip cursor-default">
-                      {t}
-                    </span>
-                  ))}
-                  <span className="font-mono text-[12px] text-muted-ink">{s.status}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[15px] font-medium leading-6">{step}</p>
+                    <p className="mt-1 text-[15px] leading-6 text-muted-ink">{line}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="rounded-lg border border-line bg-surface/50 px-3 py-3">
+                <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">ARRIVE</p>
+                <p className="mt-2 text-[13px] text-muted-ink">location-based</p>
+                <div className="mt-2 h-px bg-line">
+                  <div className="h-px w-2/3 bg-ink/70" />
                 </div>
-                {isOpen && (
-                  <dl
-                    id={`story-${s.id}`}
-                    className="mt-5 space-y-4 rounded-lg border border-line bg-surface/50 px-4 py-4"
-                  >
-                    {(
-                      [
-                        ["Problem", s.detail.problem],
-                        ["Product hypothesis", s.detail.hypothesis],
-                        ["What I owned", s.detail.owned],
-                        ["Current stage", s.detail.stage],
-                        ["Behind the product", s.detail.behind],
-                      ] as [string, string][]
-                    ).map(([k, v]) => (
-                      <div key={k}>
-                        <dt className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">
-                          {k.toUpperCase()}
-                        </dt>
-                        <dd className="mt-1.5 text-[14px] leading-[22px]">{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
+                <p className="mt-3 font-mono text-[12px]">Select floor</p>
+                <p className="mt-1 font-mono text-[12px] text-muted-ink">Mark parked</p>
               </div>
-            );
-          })}
+              <div className="rounded-lg border border-line bg-surface/50 px-3 py-3">
+                <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">SURFACE</p>
+                <p className="mt-2 text-[13px]">live occupancy</p>
+                <p className="mt-3 font-mono text-[12px]">I Just Parked</p>
+                <p className="mt-1 font-mono text-[12px] text-muted-ink">I Am Leaving</p>
+              </div>
+            </div>
+
+            <p className="mt-5 text-[15px] leading-6">{PARKR.owned}</p>
+            <AppStoreBadge href={PARKR.href} />
+
+            <p className="mt-8 font-mono text-[11px] tracking-[0.08em] text-muted-ink">
+              WHAT'S NEXT
+            </p>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">{PARKR.next}</p>
+            <p className="mt-3 text-[14px] leading-[22px] text-muted-ink">{PARKR.note}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {PARKR.tags.map((t) => (
+                <span key={t} className="chip cursor-default">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div id={SNEEKAPEEK.id} className="dotted-rule scroll-mt-16 pt-8">
+            <div className="flex items-baseline gap-3">
+              <h3 className="text-[15px] font-medium leading-6">
+                <a
+                  href={SNEEKAPEEK.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="grow-underline inline-block text-ink no-underline"
+                >
+                  {SNEEKAPEEK.name}
+                </a>
+              </h3>
+              <a
+                href={SNEEKAPEEK.href}
+                target="_blank"
+                rel="noreferrer"
+                className="link-underline font-mono text-[12px]"
+              >
+                live ↗
+              </a>
+            </div>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">{SNEEKAPEEK.line}</p>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">{SNEEKAPEEK.design}</p>
+          </div>
+
+          <div id={SPHERE.id} className="dotted-rule scroll-mt-16 pt-8">
+            <h3 className="text-[15px] font-medium leading-6">{SPHERE.name}</h3>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">{SPHERE.line}</p>
+          </div>
+
+          <div id="thats-my-fit" className="dotted-rule scroll-mt-16 pt-8">
+            <button
+              onClick={() => setOpenStory(openStory === FIT.id ? null : FIT.id)}
+              aria-expanded={openStory === FIT.id}
+              aria-controls={`story-${FIT.id}`}
+              className="flex w-full items-baseline gap-4 text-left"
+            >
+              <span className="flex-1 text-[15px] font-medium leading-6">{FIT.name}</span>
+              <span className="shrink-0 font-mono text-[12px] text-muted-ink">
+                {openStory === FIT.id ? "− close" : "+ open"}
+              </span>
+            </button>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">{FIT.summary}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {FIT.tags.map((t) => (
+                <span key={t} className="chip cursor-default">
+                  {t}
+                </span>
+              ))}
+              <span className="font-mono text-[12px] text-muted-ink">{FIT.status}</span>
+            </div>
+            {openStory === FIT.id && (
+              <dl
+                id={`story-${FIT.id}`}
+                className="mt-5 space-y-4 rounded-lg border border-line bg-surface/50 px-4 py-4"
+              >
+                {(
+                  [
+                    ["Problem", FIT.detail.problem],
+                    ["Product hypothesis", FIT.detail.hypothesis],
+                    ["What I owned", FIT.detail.owned],
+                    ["Current stage", FIT.detail.stage],
+                    ["Behind the product", FIT.detail.behind],
+                  ] as [string, string][]
+                ).map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">
+                      {k.toUpperCase()}
+                    </dt>
+                    <dd className="mt-1.5 text-[14px] leading-[22px]">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+
+          <div id={MAAS.id} className="dotted-rule scroll-mt-16 pt-8">
+            <h3 className="text-[15px] font-medium leading-6">{MAAS.name}</h3>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">{MAAS.line}</p>
+          </div>
+
+          <div id={INDEPENDENT_GROK_BOTS.id} className="dotted-rule scroll-mt-16 pt-8">
+            <h3 className="text-[15px] font-medium leading-6">
+              <Link to="/bots" className="grow-underline inline-block text-ink no-underline">
+                {INDEPENDENT_GROK_BOTS.name}
+              </Link>
+            </h3>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">
+              {INDEPENDENT_GROK_BOTS.line}
+            </p>
+          </div>
+
+          <div id={STUDIO_01.id} className="dotted-rule scroll-mt-16 pt-8">
+            <h3 className="text-[15px] font-medium leading-6">
+              <a href="#studio" className="grow-underline inline-block text-ink no-underline">
+                {STUDIO_01.name}
+              </a>
+            </h3>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">{STUDIO_01.line}</p>
+          </div>
         </div>
 
         <SectionLabel label="PRODUCT THINKING" id="thinking" />
@@ -548,13 +648,20 @@ function Index() {
         <SectionLabel label="ABOUT" id="about" />
         <div className="mt-6 space-y-4 text-[15px] leading-6">
           <p>
-            Fabrice Fidel is a product designer, technical product builder, and enterprise
-            problem-solver working at the intersection of customer insight, application development,
-            AI, and human-centered design.
+            I've spent over a decade working at the intersection of technology, people and complex
+            enterprise challenges. Today, I engineer infrastructure, develop software, design
+            digital products, and explore how AI can make those experiences more intelligent,
+            intuitive and meaningful.
           </p>
           <p className="text-muted-ink">
-            Evidence: IBM Application Development Specialty — Experienced. Park'r is live on the App
-            Store. That's My Fit is in beta.
+            I'm also deeply interested in how people experience products and how those products
+            improve over time. Through design critiques, product reviews and hands-on
+            experimentation, I challenge assumptions, refine interactions and pay close attention to
+            the details that transform functional technology into exceptional experiences.
+          </p>
+          <p className="text-muted-ink">
+            I believe great products aren't just engineered to work. They're thoughtfully designed
+            to make people want to use them.
           </p>
         </div>
 
@@ -688,7 +795,7 @@ function Index() {
                     value={`Open story ${s.name}`}
                     onSelect={() => {
                       setOpenStory(s.id);
-                      jump("stories");
+                      jump("thats-my-fit");
                     }}
                     className="cursor-pointer rounded-md px-2 py-2 font-mono text-[13px] text-muted-ink data-[selected=true]:bg-paper/60 data-[selected=true]:text-ink"
                   >

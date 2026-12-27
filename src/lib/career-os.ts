@@ -31,22 +31,95 @@ export const PARKR = {
   problem:
     "Occupancy is usually a guess. Drivers circle. Operators don’t see the lot until someone complains.",
   shipped:
-    "The iOS app is live on the App Store: scan a floor QR, tap I just parked, remember the floor, tap I am leaving. The live count updates for everyone.",
+    "The iOS app is live on the App Store. Park'r uses location to recognize when a driver arrives, and the driver then selects and marks their floor, updating the live occupancy surface for everyone.",
+  firstPhase:
+    "Park'r began with QR code scanning, and I evolved it into this location-based experience to make recording a parking spot simpler.",
   next: "The next layer is parking intelligence: read a city block the way a driver actually reads it. If occupancy is expressed as a confidence signal instead of a number, people will trust it enough to change route.",
   loop: [
-    ["Scan", "QR on the floor. Web works with no install. The iOS app opens the same code."],
+    ["Arrive", "Park'r uses the driver's location to recognize their arrival at the parking lot."],
     [
-      "I just parked",
-      "The live count updates for everyone. When the lot is full, the surface says so.",
+      "Select the floor",
+      "The driver selects and marks the floor where they parked, updating live occupancy for everyone.",
     ],
-    ["Remember the floor", "Floor, spot, optional note — so the car is findable on the way back."],
+    ["Find the car", "Floor, spot, optional note — so the car is findable on the way back."],
     ["I am leaving", "Count drops. The space is free for the next driver."],
   ] as [string, string][],
   owned:
     "I own the loop end to end: driver, occupancy, floor memory, and a PIN-gated admin for lots, capacity, QR, and the event log.",
   note: "Counts come from drivers and may not be exact. That’s the product, not a bug to hide.",
-  tags: ["Next.js", "SwiftUI", "Supabase", "Realtime", "QR"],
+  tags: ["Next.js", "SwiftUI", "Supabase", "Realtime", "Location"],
 };
+
+export const SNEEKAPEEK = {
+  id: "sneekapeek",
+  name: "sneekapeek.build",
+  href: "https://sneekapeek.build",
+  line: "A private preview platform where agencies share staging websites with clients, collect feedback, and get sign-off before launch.",
+  design:
+    "I designed its landing experience with expressive typography, soft background tones, and layered zoom and parallax effects that create a sense of movement as visitors scroll.",
+} as const;
+
+export const INDEPENDENT_GROK_BOTS = {
+  id: "grok-bots",
+  name: "Public Grok Bots",
+  line: "Specialized AI assistants I created and shared publicly: HomePilot for Apple Home, Kilo for fitness and nutrition, and BusySignal for home networks.",
+} as const;
+
+export const STUDIO_01 = {
+  id: "studio-01",
+  name: "Studio 01",
+  line: "An interactive listening room I designed and built, where visitors can look around in 360°, explore different views, and listen to music.",
+} as const;
+
+export const WORK = [
+  {
+    date: "2025 — now",
+    company: "IBM",
+    rows: [
+      ["Designing enterprise experiences that make complex systems feel obvious", "Product · UX"],
+      ["Turning operational workflows into products people actually finish", "Enterprise"],
+      ["Pairing AI into real customer problems, not demos", "AI · HCD"],
+    ] as [string, string][],
+  },
+];
+
+export const CLIENT_WORK = [
+  {
+    id: "hunger",
+    name: "Hunger Next Door",
+    href: "https://hungernextdoor.org",
+    line: "Website for a community organization providing food distribution, household assistance, and senior care visits.",
+  },
+  {
+    id: "flow",
+    name: "Flow Wellness",
+    href: "https://flowholistic.health",
+    line: "Website for supplements designed around the menstrual cycle.",
+  },
+  {
+    id: "isaac",
+    name: "Isaac Quintanilla",
+    href: "https://isaacqrealestate.com",
+    line: "Website for an Austin real estate advisor at Sprout Realty.",
+  },
+] as const;
+
+export const INDEPENDENT_LINE =
+  "Products I designed and built independently, separate from professional employment.";
+
+/** Name-only entries. No dates, statuses, features, or links exist in this repo. */
+export const NAMED_INDEPENDENT = [
+  {
+    id: "sphere",
+    name: "Sphere Score Board App",
+    line: "Score board app.",
+  },
+  {
+    id: "maas",
+    name: "MaaS Device Inventory Management",
+    line: "Device inventory management.",
+  },
+] as const;
 
 export const STORIES: Story[] = [
   {
