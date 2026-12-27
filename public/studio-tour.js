@@ -5,7 +5,7 @@ const projects=[
 ['TeamFlow','Team scheduling · Product concept','Who’s away next week?','I designed a self-service alternative to a shared vacation spreadsheet. A team calendar shows absences while personal leave balances stay private.','The design lets people schedule time off directly, warns them if they go over their balance, and includes plans for calendar sync and reminders.']]
 let view='Room',section='',width,height,left,topPos,drag,center=.5,yaw=0,tilt=.04,px=0,pz=0,dirty=true,pins=[],last=0
 const pi=Math.PI,tau=pi*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),keys=new Set()
-const locations={Room:[['Lighting',.5,.302],['Desk',.462,.616],['Career',.152,.48],['Music',.295,.56],['Music',.701,.56],['Gallery',.844,.46],['Lounge',.831,.704]],Lounge:[['Desk',.234,.535],['About',.534,.456],['Music',.82,.7],['Lighting',.5,.15]],Desk:[],'360°':[['Desk',.481,.575],['Lounge',.75,.614],['Gallery',.755,.5],['Career',.26,.515],['Music',.37,.523],['Music',.622,.523],['Lighting',.5,.344],['Room',.095,.55],['Room',.914,.55]]}
+const locations={Room:[['Lighting',.5,.302],['Desk',.544,.652],['Career',.152,.48],['Music',.295,.56],['Music',.701,.56],['Gallery',.844,.46],['Lounge',.831,.704]],Lounge:[['Desk',.234,.535],['About',.534,.456],['Music',.82,.7],['Lighting',.5,.15]],Desk:[],'360°':[['Desk',.527,.59],['Lounge',.75,.614],['Gallery',.755,.5],['Career',.26,.515],['Music',.37,.523],['Music',.622,.523],['Lighting',.5,.344],['Room',.095,.55],['Room',.914,.55]]}
 // Hardware details use the supplied 556 x 428 rear and 328 x 935 side elevations.
 const hardware=document.createElement('canvas')
 hardware.setAttribute('aria-hidden','true')
@@ -25,9 +25,9 @@ function backDetails(c,x,y,w,h){
   part(c,81+i*13,293,6,13,3,'#c6cee0')
   part(c,81+i*13,293,5,12,2.5,'#151b2c')
  }
- const silver=metal(c,0,232,0,193,['#7d8194','#ebedf9','#c9c9d6','#a7adbf','#848ca6'])
- part(c,210,233,136,190,4,silver)
- part(c,211,237,134,3,1,'#f6f6ff')
+ const silver=metal(c,0,218,0,207,['#7d8194','#ebedf9','#c9c9d6','#a7adbf','#848ca6'])
+ part(c,210,218,136,205,4,silver)
+ part(c,211,222,134,3,1,'#f6f6ff')
  part(c,210,418,136,7,2,'#636c80')
  part(c,211,419,134,3,1,'#e0deed')
  part(c,258,277,40,58,20,'#dbddeb')
