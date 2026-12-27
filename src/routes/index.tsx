@@ -10,6 +10,7 @@ import {
   BOOK,
   CLIENT_WORK,
   GITHUB_PROFILE,
+  INDEPENDENT_GROK_BOTS,
   INDEPENDENT_LINE,
   JOURNEY,
   NAMED_INDEPENDENT,
@@ -17,7 +18,9 @@ import {
   PRINCIPLES,
   PROCESS,
   RESUME_HREF,
+  SNEEKAPEEK,
   STORIES,
+  STUDIO_01,
   WORK,
   WRITING,
 } from "@/lib/career-os";
@@ -88,11 +91,12 @@ const COMMANDS = [
   },
   {
     cmd: "independent",
-    out: "→ Park'r · Sphere Score Board App · That's My Fit · MaaS",
+    out: "→ Park'r · sneekapeek · Sphere · That's My Fit · MaaS · Grok Bots · Studio 01",
     target: "independent",
   },
   { cmd: "now", out: "→ Park'r is live on the App Store", target: "now" },
-  { cmd: "parkr", out: "→ scan → parked → find the car", target: "product" },
+  { cmd: "parkr", out: "→ arrive → select floor → occupancy updates", target: "product" },
+  { cmd: "sneekapeek", out: "→ private previews before launch", target: "sneekapeek" },
   { cmd: "stories", out: "→ That's My Fit in beta", target: "thats-my-fit" },
   { cmd: "thinking", out: "→ listen → frame → make → validate → learn", target: "thinking" },
   { cmd: "journey", out: "→ Apple → IBM → product design and product building", target: "journey" },
@@ -109,9 +113,12 @@ const PALETTE_JUMPS: [string, string][] = [
   ["Jump to client work", "clients"],
   ["Jump to independent products", "independent"],
   ["Jump to Park'r", "product"],
+  ["Jump to sneekapeek.build", "sneekapeek"],
   ["Jump to Sphere Score Board App", "sphere"],
   ["Jump to That's My Fit", "thats-my-fit"],
   ["Jump to MaaS Device Inventory Management", "maas"],
+  ["Jump to Grok Bots", "grok-bots"],
+  ["Jump to Studio 01", "studio-01"],
   ["Jump to product thinking", "thinking"],
   ["Jump to career journey", "journey"],
   ["Jump to writing", "writing"],
@@ -312,9 +319,8 @@ function Index() {
 
         <SectionLabel label="NOW" id="now" />
         <div className="mt-5 text-[15px] leading-6 text-muted-ink">
-          <span className="text-ink">Park'r is live on the App Store.</span> Scan → parked → find
-          the car. Next: occupancy as a confidence signal, and updates to the live occupancy
-          surface.
+          <span className="text-ink">Park'r is live on the App Store.</span> Arrive → select a floor
+          → the live occupancy surface updates. Next: occupancy as a confidence signal.
         </div>
 
         <SectionLabel label="WORK" id="work" />
@@ -403,6 +409,7 @@ function Index() {
               WHAT SHIPPED
             </p>
             <p className="mt-2 text-[15px] leading-6">{PARKR.shipped}</p>
+            <p className="mt-3 text-[15px] leading-6 text-muted-ink">{PARKR.firstPhase}</p>
 
             <ol className="mt-6 space-y-4">
               {PARKR.loop.map(([step, line], i) => (
@@ -420,19 +427,19 @@ function Index() {
 
             <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="rounded-lg border border-line bg-surface/50 px-3 py-3">
-                <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">DRIVER</p>
-                <p className="mt-2 text-[13px] text-muted-ink">estimated occupancy</p>
+                <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">ARRIVE</p>
+                <p className="mt-2 text-[13px] text-muted-ink">location-based</p>
                 <div className="mt-2 h-px bg-line">
                   <div className="h-px w-2/3 bg-ink/70" />
                 </div>
-                <p className="mt-3 font-mono text-[12px]">I Just Parked</p>
-                <p className="mt-1 font-mono text-[12px] text-muted-ink">I Am Leaving</p>
+                <p className="mt-3 font-mono text-[12px]">Select floor</p>
+                <p className="mt-1 font-mono text-[12px] text-muted-ink">Mark parked</p>
               </div>
               <div className="rounded-lg border border-line bg-surface/50 px-3 py-3">
-                <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">MEMORY</p>
-                <p className="mt-2 text-[13px]">Floor · spot · note</p>
-                <p className="mt-3 font-mono text-[12px]">Find my floor</p>
-                <p className="mt-1 font-mono text-[12px] text-muted-ink">recalled on return</p>
+                <p className="font-mono text-[11px] tracking-[0.08em] text-muted-ink">SURFACE</p>
+                <p className="mt-2 text-[13px]">live occupancy</p>
+                <p className="mt-3 font-mono text-[12px]">I Just Parked</p>
+                <p className="mt-1 font-mono text-[12px] text-muted-ink">I Am Leaving</p>
               </div>
             </div>
 
@@ -451,6 +458,31 @@ function Index() {
                 </span>
               ))}
             </div>
+          </div>
+
+          <div id={SNEEKAPEEK.id} className="dotted-rule scroll-mt-16 pt-8">
+            <div className="flex items-baseline gap-3">
+              <h3 className="text-[15px] font-medium leading-6">
+                <a
+                  href={SNEEKAPEEK.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="grow-underline inline-block text-ink no-underline"
+                >
+                  {SNEEKAPEEK.name}
+                </a>
+              </h3>
+              <a
+                href={SNEEKAPEEK.href}
+                target="_blank"
+                rel="noreferrer"
+                className="link-underline font-mono text-[12px]"
+              >
+                live ↗
+              </a>
+            </div>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">{SNEEKAPEEK.line}</p>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">{SNEEKAPEEK.design}</p>
           </div>
 
           <div id={SPHERE.id} className="dotted-rule scroll-mt-16 pt-8">
@@ -507,6 +539,26 @@ function Index() {
           <div id={MAAS.id} className="dotted-rule scroll-mt-16 pt-8">
             <h3 className="text-[15px] font-medium leading-6">{MAAS.name}</h3>
             <p className="mt-2 text-[15px] leading-6 text-muted-ink">{MAAS.line}</p>
+          </div>
+
+          <div id={INDEPENDENT_GROK_BOTS.id} className="dotted-rule scroll-mt-16 pt-8">
+            <h3 className="text-[15px] font-medium leading-6">
+              <Link to="/bots" className="grow-underline inline-block text-ink no-underline">
+                {INDEPENDENT_GROK_BOTS.name}
+              </Link>
+            </h3>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">
+              {INDEPENDENT_GROK_BOTS.line}
+            </p>
+          </div>
+
+          <div id={STUDIO_01.id} className="dotted-rule scroll-mt-16 pt-8">
+            <h3 className="text-[15px] font-medium leading-6">
+              <a href="#studio" className="grow-underline inline-block text-ink no-underline">
+                {STUDIO_01.name}
+              </a>
+            </h3>
+            <p className="mt-2 text-[15px] leading-6 text-muted-ink">{STUDIO_01.line}</p>
           </div>
         </div>
 

@@ -31,22 +31,48 @@ export const PARKR = {
   problem:
     "Occupancy is usually a guess. Drivers circle. Operators don’t see the lot until someone complains.",
   shipped:
-    "The iOS app is live on the App Store: scan a floor QR, tap I just parked, remember the floor, tap I am leaving. The live count updates for everyone.",
+    "The iOS app is live on the App Store. Arrival is location-based: once you're at the lot, you select your floor and mark that you're parked, and the live occupancy surface updates for everyone.",
+  firstPhase:
+    "QR scanning was the first phase — a floor code started the same loop. The product has evolved past that as the main way in.",
   next: "The next layer is parking intelligence: read a city block the way a driver actually reads it. If occupancy is expressed as a confidence signal instead of a number, people will trust it enough to change route.",
   loop: [
-    ["Scan", "QR on the floor. Web works with no install. The iOS app opens the same code."],
     [
-      "I just parked",
-      "The live count updates for everyone. When the lot is full, the surface says so.",
+      "Arrive",
+      "Location-based arrival at the lot. The driver is in the right place before they mark a floor.",
     ],
-    ["Remember the floor", "Floor, spot, optional note — so the car is findable on the way back."],
+    [
+      "Select the floor",
+      "Pick the floor you parked on and mark it. That mark updates the live occupancy surface for everyone.",
+    ],
+    ["Find the car", "Floor, spot, optional note — so the car is findable on the way back."],
     ["I am leaving", "Count drops. The space is free for the next driver."],
   ] as [string, string][],
   owned:
     "I own the loop end to end: driver, occupancy, floor memory, and a PIN-gated admin for lots, capacity, QR, and the event log.",
   note: "Counts come from drivers and may not be exact. That’s the product, not a bug to hide.",
-  tags: ["Next.js", "SwiftUI", "Supabase", "Realtime", "QR"],
+  tags: ["Next.js", "SwiftUI", "Supabase", "Realtime", "Location"],
 };
+
+export const SNEEKAPEEK = {
+  id: "sneekapeek",
+  name: "sneekapeek.build",
+  href: "https://sneekapeek.build",
+  line: "A private preview platform where agencies share staging websites with clients, collect feedback, and get sign-off before launch.",
+  design:
+    "I designed its landing experience with expressive typography, soft background tones, and layered zoom and parallax effects that create a sense of movement as visitors scroll.",
+} as const;
+
+export const INDEPENDENT_GROK_BOTS = {
+  id: "grok-bots",
+  name: "Public Grok Bots",
+  line: "Specialized AI assistants I created and shared publicly: HomePilot for Apple Home, Kilo for fitness and nutrition, and BusySignal for home networks.",
+} as const;
+
+export const STUDIO_01 = {
+  id: "studio-01",
+  name: "Studio 01",
+  line: "An interactive listening room I designed and built, where visitors can look around in 360°, explore different views, and listen to music.",
+} as const;
 
 export const WORK = [
   {
