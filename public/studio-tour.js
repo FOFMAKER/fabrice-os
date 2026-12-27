@@ -5,7 +5,7 @@ const projects=[
 ['TeamFlow','Team scheduling · Product concept','Who’s away next week?','I designed a self-service alternative to a shared vacation spreadsheet. A team calendar shows absences while personal leave balances stay private.','The design lets people schedule time off directly, warns them if they go over their balance, and includes plans for calendar sync and reminders.']]
 let view='Room',section='',width,height,left,topPos,drag,center=.5,yaw=0,tilt=.04,px=0,pz=0,dirty=true,pins=[],last=0
 const pi=Math.PI,tau=pi*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),keys=new Set()
-const locations={Room:[['Lighting',.5,.302],['Desk',.544,.652],['Career',.152,.48],['Music',.295,.56],['Music',.701,.56],['Gallery',.844,.46],['Lounge',.831,.704]],Lounge:[['Desk',.234,.535],['About',.534,.456],['Music',.82,.7],['Lighting',.5,.15]],Desk:[],'360°':[['Desk',.527,.59],['Lounge',.75,.614],['Gallery',.755,.5],['Career',.26,.515],['Music',.37,.523],['Music',.622,.523],['Lighting',.5,.344],['Room',.095,.55],['Room',.914,.55]]}
+const locations={Room:[['Lighting',.5,.302],['Desk',.544,.652],['Career',.152,.48],['Music',.295,.56],['Music',.701,.56],['Gallery',.844,.46],['Lounge',.831,.704]],Lounge:[['Desk',.234,.512],['About',.534,.456],['Music',.82,.7],['Lighting',.5,.15]],Desk:[],'360°':[['Desk',.527,.59],['Lounge',.75,.614],['Gallery',.755,.5],['Career',.26,.515],['Music',.37,.523],['Music',.622,.523],['Lighting',.5,.344],['Room',.095,.55],['Room',.914,.55]]}
 // Hardware details use the supplied 556 x 428 rear and 328 x 935 side elevations.
 const hardware=document.createElement('canvas')
 hardware.setAttribute('aria-hidden','true')
@@ -56,16 +56,43 @@ function sideDisplay(c){
  part(c,181,699,33,5,2,'#656e85')
  c.restore()
 }
+// The trackpad is on the seated visitor's right. Perspective makes it
+// appear left of the keyboard from the back, and nearer in the side view.
+function trackpad(c,x,y,w,h,skew,edge){
+ c.save()
+ c.translate(x,y)
+ const glass=new Path2D()
+ glass.moveTo(4,0)
+ glass.lineTo(w-4,0)
+ glass.quadraticCurveTo(w,0,w+skew*.13,h*.13)
+ glass.lineTo(w+skew*.87,h*.87)
+ glass.quadraticCurveTo(w+skew,h,w+skew-4,h)
+ glass.lineTo(skew+3,h)
+ glass.quadraticCurveTo(skew-1,h,skew+.13*(-skew),h*.87)
+ glass.lineTo(skew*.13,h*.13)
+ glass.quadraticCurveTo(0,0,4,0)
+ glass.closePath()
+ c.translate(0,edge)
+ c.shadowColor='#17183299';c.shadowBlur=edge*1.7;c.shadowOffsetY=edge*.65
+ c.fillStyle=metal(c,0,0,0,h,['#9797ad','#babaca','#57586e'])
+ c.fill(glass)
+ c.shadowColor='transparent'
+ c.translate(0,-edge)
+ c.fillStyle=metal(c,0,0,w,h,['#c6cfe7','#eaeafa','#fff4f2'])
+ c.fill(glass)
+ c.lineWidth=.65;c.strokeStyle='#ffffffdc';c.stroke(glass)
+ c.restore()
+}
 function displayLayer(v){
  hardware.hidden=v==='360°'
  if(hardware.hidden)return
- const [x,y,w,h]=v==='Room'?[742,490,178,144]:v==='Desk'?[730,670,212,150]:[230,300,140,250]
+ const [x,y,w,h]=v==='Room'?[584,490,340,149]:v==='Desk'?[730,670,212,150]:[230,300,230,250]
  Object.assign(hardware.style,{left:x/1672*100+'%',top:y/941*100+'%',width:w/1672*100+'%',height:h/941*100+'%'})
  hardware.width=w*3;hardware.height=h*3
  const c=hardware.getContext('2d')
  c.scale(3,3);c.translate(-x,-y)
- if(v==='Room')backDetails(c,751,497,157,126)
- else if(v==='Lounge')sideDisplay(c)
+ if(v==='Room'){backDetails(c,751,497,157,126);trackpad(c,624,602,89,16,-14,2.6)}
+ else if(v==='Lounge'){sideDisplay(c);trackpad(c,345,520,76,5,17,1.7)}
  else {
   c.save();c.beginPath();c.rect(790,676,90,30);c.clip()
   part(c,811,643,50,50,25,'#dadbe6')
@@ -107,7 +134,7 @@ function visit(v){
 if(v==='More'){openPanel(section==='Menu'?'':'Menu');return}
 rightSpeaker.hidden=v!=='Room';view=v;document.body.dataset.view=v;center=v==='Lounge'&&innerWidth<innerHeight?.62:.5;drag=null;keys.clear();px=pz=0;yaw=v==='360°'?-.0266:0;tilt=.04
 const pano=v==='360°';if(pano)resetView();scene.hidden=pano;canvas.hidden=!pano;$('#bg').hidden=pano
-displayLayer(v);prepareWave();if(!pano){photo.src=shots[v];photo.alt={Desk:'View from the chair facing the Apple Studio Display with a white Magic Trackpad',Room:'Studio 01 from the entrance',Lounge:'Seated view from the sofa next to midnight AirPods Max'}[v];$('#bg').style.backgroundImage='url('+shots[v]+')'}
+displayLayer(v);prepareWave();if(!pano){photo.src=shots[v];photo.alt={Desk:'View from the chair facing the Apple Studio Display with a white Magic Trackpad',Room:'Studio 01 from the entrance with a Magic Trackpad beside the keyboard',Lounge:'Seated view with midnight AirPods Max and a Magic Trackpad on the desk'}[v];$('#bg').style.backgroundImage='url('+shots[v]+')'}
 glow.style.left='50%';glow.style.top=({Desk:'.10',Room:'.30',Lounge:'.15'}[v]*100)+'%';screenEl.hidden=v!=='Desk'
 $('#markers').replaceChildren()
 pins=locations[v].map(([name,u,vv])=>{let el=button('#markers',icon(4)+'<span>'+name+'</span>',()=>name in locations?visit(name):openPanel(name));el.className='pin';el.setAttribute('aria-label',name);return {el,u,v:vv}})
@@ -150,6 +177,7 @@ layer.width=panorama.naturalWidth;layer.height=panorama.naturalHeight
 const paint=layer.getContext('2d')
 paint.drawImage(panorama,0,0)
 backDetails(paint,828,443,105,88)
+trackpad(paint,717,513,70,13,-11,2)
 paint.setTransform(-1,0,0,1,1759,0)
 paint.drawImage(panorama,634,434,42,57,634,434,42,57)
 if(!gl){canvas.style.background='url('+layer.toDataURL()+') no-repeat';ready=dirty=true;return}
@@ -299,13 +327,15 @@ const wavePaths={
 }
 const ribbon=document.createElement('canvas'),ink=ribbon.getContext('2d')
 ribbon.setAttribute('aria-hidden','true')
-ribbon.style.cssText='pointer-events:none;mix-blend-mode:screen;inset:auto'
+ribbon.style.cssText='pointer-events:none;inset:auto;border:none;outline:none;box-shadow:none;filter:none;transition:none'
 let samples=[],nextLight=0
 function prepareWave(){
  ribbon.hidden=true;samples=[]
  const path=wavePaths[view]
  if(!path||reduce)return
  const pano=view==='360°',start=path[0][0],end=path[path.length-1][0]
+ ribbon.style.maskImage=pano?'none':'linear-gradient(transparent,black 19%,black 81%,transparent),linear-gradient(to right,transparent,black 3%,black 97%,transparent)'
+ ribbon.style.maskComposite='intersect'
  const top=135-(view==='Desk'?30:0),size=90
  if(pano){
   canvas.after(ribbon)
@@ -336,6 +366,8 @@ function animateWave(now,level,changed){
  if(pano&&Math.abs(yaw-1.65)>w/(2*f)+1.26){ribbon.hidden=true;return}
  ribbon.hidden=false
  ink.clearRect(0,0,ribbon.width,ribbon.height)
+ const lighting='hue-rotate('+(document.body.style.getPropertyValue('--tone')||'0deg')+') brightness('+(document.body.style.getPropertyValue('--light')||'1')+')'
+ if(ribbon.style.filter!==lighting)ribbon.style.filter=lighting
  const points=samples.map(({u,v,s})=>{
   let x=u,y=v,k=1
   if(pano){
@@ -358,8 +390,8 @@ function animateWave(now,level,changed){
    ink.lineTo(x,y+k*amp*(Math.sin(phase+j*.18)+.6*Math.cos(phase*.62+j*.24)+j*.13))
   }
   ink.lineWidth=unit*(j===0?1:.38)
-  ink.strokeStyle=j===0?'#bafaff':'#59cbff'
-  ink.globalAlpha=(j===0?.68:.33)+level*.22
+  ink.strokeStyle=j===0?'#e2fbff':'#96e7ff'
+  ink.globalAlpha=(j===0?.74:.25)+level*.18
   ink.stroke()
  }
  for(const {x,y,k,s,amp,phase} of points){
