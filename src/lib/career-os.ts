@@ -31,18 +31,15 @@ export const PARKR = {
   problem:
     "Occupancy is usually a guess. Drivers circle. Operators don’t see the lot until someone complains.",
   shipped:
-    "The iOS app is live on the App Store. Arrival is location-based: once you're at the lot, you select your floor and mark that you're parked, and the live occupancy surface updates for everyone.",
+    "The iOS app is live on the App Store. Park'r uses location to recognize when a driver arrives, and the driver then selects and marks their floor, updating the live occupancy surface for everyone.",
   firstPhase:
-    "QR scanning was the first phase — a floor code started the same loop. The product has evolved past that as the main way in.",
+    "Park'r began with QR code scanning, and I evolved it into this location-based experience to make recording a parking spot simpler.",
   next: "The next layer is parking intelligence: read a city block the way a driver actually reads it. If occupancy is expressed as a confidence signal instead of a number, people will trust it enough to change route.",
   loop: [
-    [
-      "Arrive",
-      "Location-based arrival at the lot. The driver is in the right place before they mark a floor.",
-    ],
+    ["Arrive", "Park'r uses the driver's location to recognize their arrival at the parking lot."],
     [
       "Select the floor",
-      "Pick the floor you parked on and mark it. That mark updates the live occupancy surface for everyone.",
+      "The driver selects and marks the floor where they parked, updating live occupancy for everyone.",
     ],
     ["Find the car", "Floor, spot, optional note — so the car is findable on the way back."],
     ["I am leaving", "Count drops. The space is free for the next driver."],
