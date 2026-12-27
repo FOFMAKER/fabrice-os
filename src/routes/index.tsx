@@ -589,13 +589,20 @@ function Index() {
         <SectionLabel label="ABOUT" id="about" />
         <div className="mt-6 space-y-4 text-[15px] leading-6">
           <p>
-            Fabrice Fidel is a product designer, technical product builder, and enterprise
-            problem-solver working at the intersection of customer insight, application development,
-            AI, and human-centered design.
+            I've spent over a decade working at the intersection of technology, people and complex
+            enterprise challenges. Today, I engineer infrastructure, develop software, design
+            digital products, and explore how AI can make those experiences more intelligent,
+            intuitive and meaningful.
           </p>
           <p className="text-muted-ink">
-            Evidence: IBM Application Development Specialty — Experienced. Park'r is live on the App
-            Store. That's My Fit is in beta.
+            Beyond building, I'm deeply interested in how products are designed, experienced and
+            improved. Through design critiques, product reviews and hands-on experimentation, I
+            challenge assumptions, refine interactions and pay close attention to the details that
+            transform functional technology into exceptional experiences.
+          </p>
+          <p className="text-muted-ink">
+            I believe great products aren't just engineered to work. They're thoughtfully designed
+            to make people want to use them.
           </p>
         </div>
 
