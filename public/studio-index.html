@@ -55,11 +55,26 @@ input[type=checkbox]{width:20px;height:20px}#tracks{margin-bottom:6px}#tracks bu
 #info .appIcon{display:block;width:92px;height:92px;border-radius:23%;margin:4px 0 16px}
 #info .appIcon.thumbnail,#info .art.thumbnail{width:46px;height:46px;aspect-ratio:1;margin:0;border-radius:23%}
 #info .storeLink{display:block;text-decoration:none;background:white;color:#0b1327;text-align:center;padding:12px 8px;border-radius:15px;font-weight:600;margin-bottom:10px}
+
+#zoom{position:fixed;right:4%;bottom:max(27px,env(safe-area-inset-bottom));z-index:2;display:flex;border-radius:28px;padding:3px;touch-action:manipulation}
+#zoom button{padding:0;width:44px;font-size:21px}
+#zoom #resetZoom{font:500 13px Arial;font-variant-numeric:tabular-nums;width:52px}
+#zoom button:disabled{opacity:.42;cursor:default}
+#photo{filter:url(#detail) hue-rotate(var(--tone,0deg)) brightness(var(--light,1))}
+@media(max-width:940px){#zoom{bottom:155px}#walk{bottom:155px}}
+@media(max-height:530px){#zoom,#walk{bottom:78px}}
+@media(max-width:355px){#zoom{flex-direction:column;right:2%}}
 </style>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs><filter id="detail" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feConvolveMatrix order="3" kernelMatrix="0 -0.14 0 -0.14 1.56 -0.14 0 -0.14 0" preserveAlpha="true" edgeMode="duplicate"/></filter></defs></svg>
 <main><div id=bg></div><div id=scene><img src=studio-room.webp id=photo alt="Ice-blue studio with an Apple display and glowing circular ceiling"><div id=glow></div><div id=screen hidden><div id=desktop><small>STUDIO 01　 /　 FABRICE</small><h1>My projects</h1><div class=cards></div></div></div></div>
 <canvas hidden aria-label="360 degree studio panorama"></canvas><div id=markers></div></main>
 <header><strong><a href="/" target="_top" aria-label="Return to portfolio" style="color:white;text-decoration:none;font-size:22px">‹</a><svg viewBox="0 0 32 32"><path d="M2 13v6m5-11v16M12 3v26m5-19v12m5-16v20m5-15v10m4-7v4"/></svg>STUDIO 01</strong><button id=bulb class=glass aria-label="Lighting"></button><button class=glass id=sound></button><button class=glass id=full aria-label="Full screen"></button></header>
 <div id=turn hidden class=glass></div><div id=walk hidden></div>
+<div id=zoom hidden class=glass role=group aria-label="Panorama zoom">
+<button id=zoomOut aria-label="Zoom out" title="Zoom out (−)">−</button>
+<button id=resetZoom title="Reset view (0)" aria-label="Reset view">100%</button>
+<button id=zoomIn aria-label="Zoom in" title="Zoom in (+)">+</button>
+</div>
 <aside hidden><h2><span id=heading></span><button id=close aria-label=Close></button></h2>
 <section id=info hidden></section>
 <section id=lights hidden><div id=swatches></div><label>Brightness<input id=brightness type=range min=35 max=125 value=100></label><label>Music-reactive ceiling<input type=checkbox id=react checked></label></section>
