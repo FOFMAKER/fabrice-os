@@ -5,9 +5,14 @@ const projects=[
 ['TeamFlow','Team scheduling · Product concept','Who’s away next week?','I designed a self-service alternative to a shared vacation spreadsheet. A team calendar shows absences while personal leave balances stay private.','The design lets people schedule time off directly, warns them if they go over their balance, and includes plans for calendar sync and reminders.']]
 let view='Room',section='',width,height,left,topPos,drag,center=.5,yaw=0,tilt=.04,px=0,pz=0,dirty=true,pins=[],last=0
 const pi=Math.PI,tau=pi*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),keys=new Set()
-const locations={Room:[['Lighting',.5,.302],['Desk',.473,.65],['Career',.152,.48],['Music',.295,.56],['Gallery',.844,.46],['Lounge',.831,.704]],Lounge:[['Desk',.207,.46],['About',.534,.456],['Music',.82,.7],['Lighting',.5,.15]],Desk:[],'360°':[['Desk',.508,.592],['Lounge',.75,.614],['Gallery',.755,.5],['Career',.26,.515],['Music',.37,.523],['Lighting',.5,.344],['Room',.095,.55],['Room',.914,.55]]}
+const locations={Room:[['Lighting',.5,.302],['Desk',.473,.65],['Career',.152,.48],['Music',.295,.56],['Music',.701,.56],['Gallery',.844,.46],['Lounge',.831,.704]],Lounge:[['Desk',.207,.46],['About',.534,.456],['Music',.82,.7],['Lighting',.5,.15]],Desk:[],'360°':[['Desk',.508,.592],['Lounge',.75,.614],['Gallery',.755,.5],['Career',.26,.515],['Music',.37,.523],['Music',.622,.523],['Lighting',.5,.344],['Room',.095,.55],['Room',.914,.55]]}
 const shots={Room:'studio-room.webp',Desk:'studio-desk.webp',Lounge:'studio-couch.webp'}
 Object.values(shots).forEach(src=>{let im=new Image();im.src=src})
+// Keep the right speaker anchored to the same wall coordinates during pans.
+const rightSpeaker=document.createElement('div')
+rightSpeaker.setAttribute('aria-hidden','true')
+rightSpeaker.style.cssText='position:absolute;inset:0;pointer-events:none;background:url(studio-room.webp) center/100% 100%;transform:translateX(-.47847%) scaleX(-1);clip-path:inset(51.18% 68.65% 39.51% 27.57% round .2%);filter:hue-rotate(var(--tone,0deg)) brightness(var(--light,1));transition:filter .55s'
+photo.after(rightSpeaker)
 const art=i=>'<div class="art" style="--pos:'+i*50+'%"></div>'
 projects.forEach(([name],i)=>button('.cards',art(i)+'<span>'+name+'</span>',()=>openPanel('Project',i)))
 function action(name,fn){return button('#info',name,fn)}
@@ -30,7 +35,7 @@ $('#markers').hidden=!!s;walk.hidden=turn.hidden=view!=='360°'||!!s;hint.hidden
 }
 function visit(v){
 if(v==='More'){openPanel(section==='Menu'?'':'Menu');return}
-view=v;document.body.dataset.view=v;center=v==='Lounge'?.62:.5;drag=null;keys.clear();yaw=px=pz=0;tilt=.04
+rightSpeaker.hidden=v!=='Room';view=v;document.body.dataset.view=v;center=v==='Lounge'?.62:.5;drag=null;keys.clear();px=pz=0;yaw=v==='360°'?-.0266:0;tilt=.04
 const pano=v==='360°';scene.hidden=pano;canvas.hidden=!pano;$('#bg').hidden=pano
 if(!pano){photo.src=shots[v];photo.alt={Desk:'View from the chair facing the Apple Studio Display',Room:'Studio 01 from the entrance',Lounge:'Seated view from the sofa next to a pair of headphones'}[v];$('#bg').style.backgroundImage='url('+shots[v]+')'}
 glow.style.left='50%';glow.style.top=({Desk:'.10',Room:'.30',Lounge:'.15'}[v]*100)+'%';screenEl.hidden=v!=='Desk'
@@ -67,7 +72,14 @@ $('#brightness').oninput=e=>document.body.style.setProperty('--light',e.target.v
 const panorama=new Image();panorama.src='studio-pano.webp'
 let gl=canvas.getContext('webgl',{alpha:false,antialias:false}),program,ready=false
 function textureReady(){
-if(!gl){canvas.style.background='url(studio-pano.webp) repeat-x';ready=dirty=true;return}
+// Mirror the cabinet across the back wall before panoramic projection.
+const layer=document.createElement('canvas')
+layer.width=panorama.naturalWidth;layer.height=panorama.naturalHeight
+const paint=layer.getContext('2d')
+paint.drawImage(panorama,0,0)
+paint.setTransform(-1,0,0,1,1759,0)
+paint.drawImage(panorama,634,434,42,57,634,434,42,57)
+if(!gl){canvas.style.background='url('+layer.toDataURL()+') repeat-x';ready=dirty=true;return}
 function shader(type,source){let sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh}
 program=gl.createProgram()
 gl.attachShader(program,shader(gl.VERTEX_SHADER,'attribute vec2 pt;void main(){gl_Position=vec4(pt,0.,1.);}'))
@@ -94,12 +106,12 @@ let pt=gl.getAttribLocation(program,'pt');gl.enableVertexAttribArray(pt);gl.vert
 gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
 for(let arg of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,arg,gl.CLAMP_TO_EDGE)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
-gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,panorama);ready=dirty=true
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,layer);ready=dirty=true
 }
 if(panorama.complete&&panorama.naturalWidth)textureReady();else panorama.onload=textureReady
 function draw(beat){
 if(!ready)return
-let w=innerWidth,h=innerHeight,f=Math.max(w*.48,h*.63)
+let w=innerWidth,h=innerHeight,f=Math.max(w*.415,h*.56)
 if(gl){
 let loc=n=>gl.getUniformLocation(program,n)
 gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(loc('viewport'),canvas.width,canvas.height);gl.uniform2f(loc('pos'),px,pz)
