@@ -728,7 +728,7 @@ function Index() {
         <iframe
           title="Studio 01 by Fabrice Fidel"
           src="/studio-index.html?embed=1"
-          allow="fullscreen; autoplay"
+          allow="autoplay; fullscreen"
           allowFullScreen
           loading="eager"
           className="block h-full w-full touch-none border-0 bg-[#071025]"

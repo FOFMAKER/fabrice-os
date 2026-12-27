@@ -3,7 +3,7 @@ const projects=[
 ['Park"r','Parking · Live on iOS','Where did I park?','I built Park"r to help drivers see available parking and find their car again. Scan the QR code at your floor, tap “I just parked,” and save your floor and spot.','Tap “I’m leaving” on your way out to update the live count for other drivers.'],
 ['That’s My Fit','Personal styling · iOS & AI','What can I wear today?','I’m building a stylist around the clothes you already own. Quick Scan identifies several items at once and lets you correct the results before saving them.','Choose an occasion or start with one favorite piece. The app makes outfit suggestions and explains why the pieces work together.'],
 ['TeamFlow','Team scheduling · Product concept','Who’s away next week?','I designed a self-service alternative to a shared vacation spreadsheet. A team calendar shows absences while personal leave balances stay private.','The design lets people schedule time off directly, warns them if they go over their balance, and includes plans for calendar sync and reminders.']]
-let view='Room',section='',width,height,left,topPos,drag,center=.5,yaw=0,tilt=.04,px=0,pz=0,dirty=true,pins=[],last=0
+let view='Room',section='',width,height,left,topPos,drag,pageDrag=false,center=.5,yaw=0,tilt=.04,px=0,pz=0,dirty=true,pins=[],last=0
 const pi=Math.PI,tau=pi*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),keys=new Set()
 const locations={Room:[['Lighting',.5,.302],['Desk',.544,.652],['Career',.152,.48],['Music',.295,.56],['Music',.701,.56],['Gallery',.844,.46],['Lounge',.831,.704]],Lounge:[['Desk',.234,.512],['About',.534,.456],['Music',.82,.7],['Lighting',.5,.15]],Desk:[],'360°':[['Desk',.527,.59],['Lounge',.75,.614],['Gallery',.755,.5],['Career',.26,.515],['Music',.37,.523],['Music',.622,.523],['Lighting',.5,.344],['Room',.095,.55],['Room',.914,.55]]}
 // Hardware details use the supplied 556 x 428 rear and 328 x 935 side elevations.
@@ -112,8 +112,9 @@ const icons=['studio-parkr.jpg','studio-tmf.png']
 const art=i=>i<2?'<img class="appIcon" src="'+icons[i]+'" alt="">':'<div class="art" style="--pos:100%"></div>'
 projects.forEach(([name],i)=>button('.cards',art(i)+'<span>'+name+'</span>',()=>openPanel('Project',i)))
 function action(name,fn){return button('#info',name,fn)}
-function openPanel(s='',idx=0){
-keys.clear();touches.clear();drag=null;section=s;panel.hidden=!s;info.innerHTML='';$('#heading').textContent=({Menu:'Explore the studio',About:'About Fabrice',Career:'My journey',Gallery:'Project gallery',Music:'Listening room',Lighting:'Room lighting',Project:projects[idx][0]})[s]||s
+function openPanel(s='',idx=0,quiet=false){
+if(!quiet){keys.clear();touches.clear();drag=null;pageDrag=false}
+section=s;panel.hidden=!s;info.innerHTML='';$('#heading').textContent=({Menu:'Explore the studio',About:'About Fabrice',Career:'My journey',Gallery:'Project gallery',Music:'Listening room',Lighting:'Room lighting',Project:projects[idx][0]})[s]||s
 $('#music').hidden=s!=='Music';$('#lights').hidden=s!=='Lighting';info.hidden=!s||s==='Lighting'||s==='Music'
 if(s==='Menu'){for(let [a,b] of [['Gallery','Project gallery'],['Career','Apple to IBM'],['About','About me'],['Lighting','Lighting'],['Music','Music & mixer']])action(b,()=>openPanel(a))}
 if(s==='Gallery')projects.forEach(([name],i)=>{let el=action(art(i)+name,()=>openPanel('Project',i));el.className='tile';el.firstChild.classList.add('thumbnail')})
@@ -128,19 +129,33 @@ if(s==='About'){info.innerHTML='<small>AUSTIN, TEXAS</small><h3>Hi, I’m Fabric
 if(s==='Lounge'){info.innerHTML='<p>Take a seat. Get to know me or put on a track and adjust the mix.</p>';action('About me',()=>openPanel('About'));action('Music & mixer',()=>openPanel('Music'));action('Just enjoy the view',()=>openPanel())}
 if(['Career','About','Gallery'].includes(s))action('Explore the studio',()=>openPanel('Menu'))
 panel.scrollTop=0;document.querySelectorAll('nav button').forEach(el=>el.classList.toggle('active',el.textContent===(s==='Menu'?'More':view)))
-$('#markers').hidden=!!s;$('#zoom').hidden=walk.hidden=turn.hidden=view!=='360°'||!!s;hint.hidden=!!s;dirty=true;layout()
+$('#markers').hidden=!!s;hint.hidden=!!s;syncPads();dirty=true;layout()
 }
-function visit(v){
+function visit(v,opts){
 if(v==='More'){openPanel(section==='Menu'?'':'Menu');return}
-rightSpeaker.hidden=v!=='Room';view=v;document.body.dataset.view=v;center=v==='Lounge'&&innerWidth<innerHeight?.62:.5;drag=null;keys.clear();px=pz=0;yaw=v==='360°'?-.0266:0;tilt=.04
-const pano=v==='360°';if(pano)resetView();scene.hidden=pano;canvas.hidden=!pano;$('#bg').hidden=pano
+opts=opts||{}
+const keep=!!opts.keep
+rightSpeaker.hidden=v!=='Room';view=v;document.body.dataset.view=v
+if(!keep){center=v==='Lounge'&&innerWidth<innerHeight?.62:.5;drag=null;pageDrag=false;keys.clear();px=pz=0;tilt=.04}
+const pano=v==='360°'
+if(pano){resetView();if(opts.yaw!=null)yaw=opts.yaw}
+else yaw=0
+scene.hidden=pano;canvas.hidden=!pano;$('#bg').hidden=pano
 displayLayer(v);prepareWave();if(!pano){photo.src=shots[v];photo.alt={Desk:'View from the chair facing the Apple Studio Display with a white Magic Trackpad',Room:'Studio 01 from the entrance with a Magic Trackpad beside the keyboard',Lounge:'Seated view with midnight AirPods Max and a Magic Trackpad on the desk'}[v];$('#bg').style.backgroundImage='url('+shots[v]+')'}
 glow.style.left='50%';glow.style.top=({Desk:'.10',Room:'.30',Lounge:'.15'}[v]*100)+'%';screenEl.hidden=v!=='Desk'
 $('#markers').replaceChildren()
 pins=locations[v].map(([name,u,vv])=>{let el=button('#markers',icon(4)+'<span>'+name+'</span>',()=>name in locations?visit(name):openPanel(name));el.className='pin';el.setAttribute('aria-label',name);return {el,u,v:vv}})
-hint.innerHTML=icon(11)+({Room:'Drag to explore · Tap + to interact',Desk:'Select a project on the display',Lounge:'Drag to explore · Tap + to interact','360°':'Drag to turn · Scroll or pinch to zoom'})[v]
-openPanel(v==='Lounge'?'Lounge':'')
-if(!reduce)$('main').animate([{opacity:.3,transform:'scale(1.05)'},{opacity:1,transform:'scale(1)'}],{duration:500,easing:'ease-out'})
+hint.innerHTML=icon(11)+({Room:'Drag to look around · Tap + to interact',Desk:'Select a project on the display',Lounge:'Drag to look around · Tap + to interact','360°':'Drag to turn · Scroll or pinch to zoom'})[v]
+openPanel(keep?'':(v==='Lounge'?'Lounge':''),0,keep)
+if(!keep&&!reduce)$('main').animate([{opacity:.3,transform:'scale(1.05)'},{opacity:1,transform:'scale(1)'}],{duration:500,easing:'ease-out'})
+}
+// Still Room/Lounge photos are only a few dozen pixels wider than the viewport
+// (layout uses width=max(w,h*16/9)), so panning them looks frozen. Dragging
+// those views continues in the existing panorama instead.
+function lookAround(from){
+if(view==='360°')return
+visit('360°',{keep:true,yaw:from==='Lounge'?(.75-.5)*tau:-.0266})
+if(!reduce)canvas.animate([{opacity:.35},{opacity:1}],{duration:280,easing:'ease-out'})
 }
 function layout(){
 dirty=true
@@ -148,6 +163,7 @@ let w=innerWidth,h=innerHeight
 if(view==='360°'){let dpr=Math.min(devicePixelRatio,3,Math.sqrt(8500000/(w*h)),4096/Math.max(w,h))
 let cw=Math.round(w*dpr),ch=Math.round(h*dpr)
 if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}return}
+// Cover the viewport; leftover width is too small to pan, so Room/Lounge drag uses lookAround().
 width=Math.max(w,h*16/9);height=width*9/16
 if(view==='Desk'){width=Math.min(w*2.28,Math.max(w,h*1.78));height=width*9/16}
 if(view==='Desk')center=.5;let desktop=innerWidth>900,offset=section&&view==='Desk'&&desktop?w*-.145:0
@@ -159,6 +175,15 @@ Object.assign(scene.style,{width:width+'px',height:height+'px',transform:'transl
 if(view!=='Desk')center=(w/2-left+offset)/width
 for(let {el,u,v} of pins){let x=left+u*width,y=topPos+v*height;el.hidden=x<16||x>w-16||y<65||y>h-100;el.style.left=x+'px';el.style.top=y+'px'}
 }
+const padsQuery=matchMedia('(pointer: coarse), (max-width: 900px), (max-height: 500px)')
+function hidePads(){return padsQuery.matches}
+function syncPads(){
+const off=view!=='360°'||!!section||hidePads()
+$('#zoom').hidden=walk.hidden=off
+turn.hidden=view!=='360°'||!!section
+}
+if(padsQuery.addEventListener)padsQuery.addEventListener('change',syncPads)
+else if(padsQuery.addListener)padsQuery.addListener(syncPads)
 ;[['Room',0],['360°',12],['Desk',13],['Lounge',14],['More',15]].forEach(([n,i])=>button('nav',icon(i)+n,()=>visit(n)))
 $('#close').innerHTML=icon(5);$('#close').onclick=()=>openPanel()
 $('#bulb').innerHTML=icon(1);$('#bulb').onclick=()=>openPanel(section==='Lighting'?'':'Lighting')
@@ -294,28 +319,53 @@ addEventListener('wheel',e=>{
  if(embedded){e.preventDefault();parentScroll(pixels)}
 },{passive:false})
 function distance(){let [a,b]=touches.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
-function beginDrag(point){drag=[point.x,point.y,center,tilt]}
-main.onpointerdown=e=>{
- if(e.target.closest('button,#screen')||section)return
- let p={x:e.clientX,y:e.clientY}
- touches.set(e.pointerId,p);main.setPointerCapture(e.pointerId)
- if(touches.size===1){beginDrag(p);scene.style.transition='none'}
- else if(touches.size===2&&view==='360°'){pinch=distance();pinchBase=zoom;drag=null}
+function beginDrag(point){drag=[point.x,point.y,center,tilt];pageDrag=false}
+function turnLook(dx,dy,x){
+ yaw-=dx/Math.max(focal(),innerWidth*.48,260)
+ drag[0]=x
+ tilt=clamp(drag[3]+dy/focal(),-.59,.59)
+ dirty=true
 }
-main.onpointermove=e=>{
+function onPointerDown(e){
+ if(e.target.closest('button,#screen,aside'))return
+ if(e.cancelable)e.preventDefault()
+ let p={x:e.clientX,y:e.clientY}
+ touches.set(e.pointerId,p)
+ try{main.setPointerCapture(e.pointerId)}catch{}
+ if(touches.size===1){beginDrag(p);scene.style.transition='none'}
+ else if(touches.size===2){
+  if(view==='Room'||view==='Lounge')lookAround(view)
+  if(view==='360°'){pinch=distance();pinchBase=zoom;drag=null;pageDrag=false}
+ }
+}
+function onPointerMove(e){
  if(!touches.has(e.pointerId))return
  touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
  if(touches.size>=2&&view==='360°'){if(pinch)setZoom(pinchBase*distance()/pinch,true);return}
  if(!drag)return
  let dx=e.clientX-drag[0],dy=e.clientY-drag[1]
- if(view==='360°'){yaw-=dx/Math.max(focal(),innerWidth*.48,260);drag[0]=e.clientX;tilt=clamp(drag[3]+dy/focal(),-.59,.59);dirty=true}
- else if(view!=='Desk'){center=drag[2]-dx/width;layout()}
+ if(view==='360°'){turnLook(dx,dy,e.clientX);return}
+ let dist=Math.hypot(dx,dy)
+ if(dist<10&&!pageDrag)return
+ let vertical=Math.abs(dy)>Math.abs(dx)*1.2
+ if(embedded&&!document.fullscreenElement&&(pageDrag||vertical||view==='Desk')){
+  pageDrag=true
+  parentScroll(-dy)
+  drag[0]=e.clientX;drag[1]=e.clientY
+  return
+ }
+ if(view==='Room'||view==='Lounge'){lookAround(view);turnLook(dx,dy,e.clientX)}
 }
-main.onlostpointercapture=e=>{
+function onPointerEnd(e){
  if(!touches.delete(e.pointerId))return
  if(touches.size===1)beginDrag(touches.values().next().value)
- else if(!touches.size){drag=null;scene.style.transition=''}
+ else if(!touches.size){drag=null;pinch=0;pageDrag=false;scene.style.transition=''}
 }
+main.addEventListener('pointerdown',onPointerDown,{passive:false})
+addEventListener('pointermove',onPointerMove,{passive:true})
+addEventListener('pointerup',onPointerEnd)
+addEventListener('pointercancel',onPointerEnd)
+main.addEventListener('lostpointercapture',onPointerEnd)
 onkeydown=e=>{if(e.key==='Escape'){if(section)openPanel();else visit('Room');return}
 if(e.target.tagName==='INPUT'||section)return
 let k=e.key.toLowerCase()
@@ -326,7 +376,7 @@ if(view==='360°'&&!e.ctrlKey&&!e.metaKey&&['+','=','-','_','0'].includes(k)){
 }
 if(!['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k))return
 e.preventDefault();if(view!=='360°')visit('360°');if(!keys.has(k))move(k,.075);keys.add(k)}
-onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>keys.clear();onresize=()=>{layout();prepareWave()}
+onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>keys.clear();onresize=()=>{layout();prepareWave();syncPads()}
 // Trace the illuminated wall in each photograph (600px reference width).
 // A moving ribbon of light follows these anchors in wall coordinates.
 const wavePaths={
