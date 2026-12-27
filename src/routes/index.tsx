@@ -7,6 +7,7 @@ import { FolioMain, SectionLabel, SiteHeader } from "@/components/folio";
 import { useFolioTheme } from "@/hooks/use-folio-theme";
 import {
   BOOK,
+  CLIENT_WORK,
   GITHUB_PROFILE,
   INDEPENDENT_LINE,
   JOURNEY,
@@ -80,6 +81,11 @@ const COMMANDS = [
   { cmd: "bots", out: "→ HomePilot · Kilo · BusySignal", target: "bots" },
   { cmd: "work", out: "→ IBM", target: "work" },
   {
+    cmd: "clients",
+    out: "→ Hunger Next Door · Flow Wellness · Isaac Quintanilla",
+    target: "clients",
+  },
+  {
     cmd: "independent",
     out: "→ Park'r · Sphere Score Board App · That's My Fit · MaaS",
     target: "independent",
@@ -99,6 +105,7 @@ const COMMANDS = [
 const PALETTE_JUMPS: [string, string][] = [
   ["Jump to studio", "studio"],
   ["Jump to work", "work"],
+  ["Jump to client work", "clients"],
   ["Jump to independent products", "independent"],
   ["Jump to Park'r", "product"],
   ["Jump to Sphere Score Board App", "sphere"],
@@ -330,6 +337,39 @@ function Index() {
                   </ul>
                 </div>
               </div>
+            </div>
+          ))}
+        </div>
+
+        <SectionLabel label="CLIENT WORK" id="clients" />
+        <div className="mt-6 space-y-8">
+          {CLIENT_WORK.map((site, idx) => (
+            <div
+              key={site.id}
+              id={site.id}
+              className={idx > 0 ? "dotted-rule scroll-mt-16 pt-8" : "scroll-mt-16"}
+            >
+              <div className="flex items-baseline gap-3">
+                <h3 className="text-[15px] font-medium leading-6">
+                  <a
+                    href={site.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="grow-underline inline-block text-ink no-underline"
+                  >
+                    {site.name}
+                  </a>
+                </h3>
+                <a
+                  href={site.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="link-underline font-mono text-[12px]"
+                >
+                  live ↗
+                </a>
+              </div>
+              <p className="mt-2 text-[15px] leading-6 text-muted-ink">{site.line}</p>
             </div>
           ))}
         </div>

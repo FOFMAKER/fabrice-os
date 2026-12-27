@@ -60,6 +60,27 @@ export const WORK = [
   },
 ];
 
+export const CLIENT_WORK = [
+  {
+    id: "hunger",
+    name: "Hunger Next Door",
+    href: "https://hungernextdoor.org",
+    line: "Website for a community organization providing food distribution, household assistance, and senior care visits.",
+  },
+  {
+    id: "flow",
+    name: "Flow Wellness",
+    href: "https://flowholistic.health",
+    line: "Website for supplements designed around the menstrual cycle.",
+  },
+  {
+    id: "isaac",
+    name: "Isaac Quintanilla",
+    href: "https://isaacqrealestate.com",
+    line: "Website for an Austin real estate advisor at Sprout Realty.",
+  },
+] as const;
+
 export const INDEPENDENT_LINE =
   "Products I designed and built independently, separate from professional employment.";
 
