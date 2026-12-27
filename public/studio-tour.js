@@ -6,7 +6,7 @@ const projects=[
 let view='Room',section='',width,height,left,topPos,drag,center=.5,yaw=0,tilt=.04,px=0,pz=0,dirty=true,pins=[],last=0
 const pi=Math.PI,tau=pi*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),keys=new Set()
 const locations={Room:[['Lighting',.5,.302],['Desk',.473,.65],['Career',.152,.48],['Music',.295,.56],['Music',.701,.56],['Gallery',.844,.46],['Lounge',.831,.704]],Lounge:[['Desk',.207,.46],['About',.534,.456],['Music',.82,.7],['Lighting',.5,.15]],Desk:[],'360°':[['Desk',.508,.592],['Lounge',.75,.614],['Gallery',.755,.5],['Career',.26,.515],['Music',.37,.523],['Music',.622,.523],['Lighting',.5,.344],['Room',.095,.55],['Room',.914,.55]]}
-const shots={Room:'studio-room.webp',Desk:'studio-desk.webp',Lounge:'studio-couch.webp'}
+const shots={Room:'studio-room.webp',Desk:'studio-desk.webp',Lounge:'studio-couch.webp?v=display'}
 Object.values(shots).forEach(src=>{let im=new Image();im.src=src})
 // Keep the right speaker anchored to the same wall coordinates during pans.
 const rightSpeaker=document.createElement('div')
@@ -83,7 +83,7 @@ const paint=layer.getContext('2d')
 paint.drawImage(panorama,0,0)
 paint.setTransform(-1,0,0,1,1759,0)
 paint.drawImage(panorama,634,434,42,57,634,434,42,57)
-if(!gl){canvas.style.background='url('+layer.toDataURL()+') repeat-x';ready=dirty=true;return}
+if(!gl){canvas.style.background='url('+layer.toDataURL()+') no-repeat';ready=dirty=true;return}
 function shader(type,source){let sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh}
 program=gl.createProgram()
 gl.attachShader(program,shader(gl.VERTEX_SHADER,'attribute vec2 pt;void main(){gl_Position=vec4(pt,0.,1.);}'))
@@ -101,7 +101,7 @@ void main(){
  float scale=max(.312*t,0.001);
  float depth=min(scale,focal/viewport.y*.995);
  float offset=clamp(elevation*depth,-.5+.5*viewport.y*depth/focal,.5-.5*viewport.y*depth/focal);
- vec2 uv=vec2(fract(.5+atan(p.x,p.y)/6.283185),.5-d.y*depth-offset);
+ vec2 uv=vec2(.5+atan(p.x,p.y)/6.283185,.5-d.y*depth-offset);
  vec3 color=texture2D(image,uv).rgb;
  vec2 texel=1./vec2(1774.,887.);
  vec3 nearby=texture2D(image,uv+texel.xy).rgb+texture2D(image,uv-texel.xy).rgb
@@ -123,6 +123,11 @@ if(panorama.complete&&panorama.naturalWidth)textureReady();else panorama.onload=
 function draw(beat){
 if(!ready)return
 let w=innerWidth,h=innerHeight,f=focal(),fallbackH=Math.max(h,f/.312)
+// Keep both viewport edges inside one copy of the photograph.
+// Walking sideways shifts the direction of the join behind the viewer.
+let origin=gl?Math.atan2(px,1+pz):0
+let limit=pi-w/(2*f)-.003
+yaw=clamp(yaw,origin-limit,origin+limit)
 if(gl){
 let loc=n=>gl.getUniformLocation(program,n)
 gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(loc('viewport'),canvas.width,canvas.height);gl.uniform2f(loc('pos'),px,pz)
@@ -183,7 +188,7 @@ main.addEventListener('wheel',e=>{
  setZoom(targetZoom*Math.exp(-clamp(pixels*(e.ctrlKey?.009:.0016),-.28,.28)))
 },{passive:false})
 function distance(){let [a,b]=touches.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
-function beginDrag(point){drag=[point.x,point.y,center,yaw,tilt]}
+function beginDrag(point){drag=[point.x,point.y,center,tilt]}
 main.onpointerdown=e=>{
  if(e.target.closest('button,#screen')||section)return
  let p={x:e.clientX,y:e.clientY}
@@ -197,7 +202,7 @@ main.onpointermove=e=>{
  if(touches.size>=2&&view==='360°'){if(pinch)setZoom(pinchBase*distance()/pinch,true);return}
  if(!drag)return
  let dx=e.clientX-drag[0],dy=e.clientY-drag[1]
- if(view==='360°'){yaw=drag[3]-dx/focal();tilt=clamp(drag[4]+dy/focal(),-.59,.59);dirty=true}
+ if(view==='360°'){yaw-=dx/Math.max(focal(),innerWidth*.48,260);drag[0]=e.clientX;tilt=clamp(drag[3]+dy/focal(),-.59,.59);dirty=true}
  else if(view!=='Desk'){center=drag[2]-dx/width;layout()}
 }
 main.onlostpointercapture=e=>{
