@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FolioMain, SectionLabel, SiteHeader } from "@/components/folio";
 import { useFolioTheme } from "@/hooks/use-folio-theme";
 import { X_PROFILE } from "@/lib/bots";
+import { pageHead } from "@/lib/site";
 import {
   BOOK,
   CLIENT_WORK,
@@ -29,16 +30,12 @@ const BRAND =
   "I engineer systems, design experiences, and build products that make complex technology feel simple.";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Fabrice Fidel — Product Designer" },
-      { name: "description", content: BRAND },
-      { property: "og:title", content: "Fabrice Fidel — Product Designer" },
-      { property: "og:description", content: BRAND },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Fabrice Fidel — Product Designer",
+      description: BRAND,
+      path: "/",
+    }),
   component: Index,
 });
 
@@ -234,7 +231,7 @@ function Index() {
             <>
               <button
                 onClick={() => setOpen(true)}
-                aria-label="Open command menu"
+                aria-label="⌘K Open command menu"
                 className="icon-btn rounded-md bg-surface px-2.5 py-1.5 font-mono text-[12px]"
               >
                 <SquareTerminal size={14} className="hidden coarse:inline" aria-hidden="true" />
@@ -827,20 +824,59 @@ function Index() {
           </div>
         </Command.Dialog>
       </FolioMain>
-      <section
-        id="studio"
-        aria-label="Studio 01 interactive listening room"
-        className="relative h-[min(92dvh,980px)] min-h-[560px] w-full bg-[#071025] max-md:h-[85dvh] max-md:min-h-[480px]"
-      >
+      <StudioSection forceLoad={locationHash.replace(/^#/, "") === "studio"} />
+    </>
+  );
+}
+
+const STUDIO_EMBED_SRC = "/studio-index.html?embed=1&v=about-home2";
+
+function StudioSection({ forceLoad }: { forceLoad: boolean }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [src, setSrc] = useState<string | undefined>(() =>
+    forceLoad ? STUDIO_EMBED_SRC : undefined,
+  );
+
+  useEffect(() => {
+    if (forceLoad) setSrc(STUDIO_EMBED_SRC);
+  }, [forceLoad]);
+
+  useEffect(() => {
+    if (src) return;
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setSrc(STUDIO_EMBED_SRC);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setSrc(STUDIO_EMBED_SRC);
+        }
+      },
+      { root: null, rootMargin: "800px 0px", threshold: 0 },
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, [src]);
+
+  return (
+    <section
+      ref={sectionRef}
+      id="studio"
+      aria-label="Studio 01 interactive listening room"
+      className="relative h-[min(92dvh,980px)] min-h-[560px] w-full bg-[#071025] max-md:h-[85dvh] max-md:min-h-[480px]"
+    >
+      {src ? (
         <iframe
           title="Studio 01 by Fabrice Fidel"
-          src="/studio-index.html?embed=1&v=about-home1"
+          src={src}
           allow="autoplay; fullscreen"
           allowFullScreen
-          loading="eager"
+          loading="lazy"
           className="block h-full w-full touch-none border-0 bg-[#071025]"
         />
-      </section>
-    </>
+      ) : null}
+    </section>
   );
 }

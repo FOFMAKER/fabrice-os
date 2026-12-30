@@ -12,5 +12,57 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
-  nitro: { preset: "vercel" },
+  nitro: {
+    preset: "vercel",
+    routeRules: {
+      "/assets/**": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/badges/**": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/mascot/**": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/og-image.png": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/studio-art.webp": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/studio-couch.webp": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/studio-desk.webp": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/studio-listening.js": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/studio-lounge.webp": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/studio-max.webp": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/studio-pano.webp": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/studio-parkr.jpg": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/studio-room.webp": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/studio-tmf.png": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/studio-tour.js": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/studio-trackpad.webp": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+    },
+  },
 });

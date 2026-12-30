@@ -19,11 +19,11 @@ export function FolioMain({ children, className }: { children: ReactNode; classN
   );
 }
 
-export function AnimatedName({ text }: { text: string }) {
+export function AnimatedName({ text, as: Tag = "h1" }: { text: string; as?: "h1" | "p" }) {
   return (
-    <h1
+    <Tag
       aria-label={text}
-      className="group text-[18px] font-semibold leading-none tracking-[-0.02em]"
+      className="group m-0 text-[18px] font-semibold leading-none tracking-[-0.02em]"
     >
       <span aria-hidden="true" className="flex">
         {text.split("").map((ch, i) => (
@@ -38,14 +38,16 @@ export function AnimatedName({ text }: { text: string }) {
           </span>
         ))}
       </span>
-    </h1>
+    </Tag>
   );
 }
 
 export function SectionLabel({ label, id }: { label: string; id: string }) {
   return (
     <div id={id} className="flex items-center gap-3 scroll-mt-16 pt-14">
-      <span className="font-mono text-[12px] tracking-[0.08em] text-muted-ink">## {label}</span>
+      <h2 className="m-0 font-mono text-[12px] font-normal tracking-[0.08em] text-muted-ink">
+        ## {label}
+      </h2>
       <span className="h-px flex-1 bg-line" />
     </div>
   );
@@ -55,10 +57,14 @@ export function SiteHeader({
   light,
   onToggleTheme,
   actions,
+  nameAs = "h1",
+  pageTitle,
 }: {
   light: boolean;
   onToggleTheme: () => void;
   actions?: ReactNode;
+  nameAs?: "h1" | "p";
+  pageTitle?: string;
 }) {
   return (
     <header className="flex items-start justify-between gap-3">
@@ -73,8 +79,9 @@ export function SiteHeader({
           </div>
         </Link>
         <div className="min-w-0">
+          {pageTitle ? <h1 className="sr-only">{pageTitle}</h1> : null}
           <Link to="/" className="inline-block text-ink no-underline">
-            <AnimatedName text="Fabrice Fidel" />
+            <AnimatedName text="Fabrice Fidel" as={nameAs} />
           </Link>
           <p className="mt-1.5 text-[13px] leading-[18px] text-muted-ink">
             Product Designer · Product Builder · Technical Innovator
@@ -127,7 +134,7 @@ function NavLink({ to, label, hash }: { to: "/" | "/bots"; label: string; hash?:
       to={to}
       hash={hash}
       aria-current={active ? "page" : undefined}
-      className={`inline-flex items-center font-mono text-[12px] leading-none no-underline transition-colors hover:text-ink coarse:min-h-9 ${
+      className={`relative inline-flex min-h-6 items-center py-1.5 font-mono text-[12px] leading-none no-underline transition-colors hover:text-ink fine:-my-1.5 coarse:min-h-9 coarse:py-0 ${
         active ? "text-ink" : "text-muted-ink"
       }`}
     >

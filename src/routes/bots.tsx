@@ -5,22 +5,14 @@ import { FolioMain, SectionLabel, SiteHeader } from "@/components/folio";
 import { useFolioTheme } from "@/hooks/use-folio-theme";
 import { BOTS, formatBotNames, isLiveBot, X_HANDLE, X_PROFILE } from "@/lib/bots";
 import { GITHUB_PROFILE, RESUME_HREF } from "@/lib/career-os";
+import { pageHead } from "@/lib/site";
 
 const TITLE = "Bots · Fabrice Fidel";
 const DESCRIPTION =
   "Public Grok Bots from Fabrice Fidel: HomePilot, Kilo, and BusySignal. Open a live bot on x.ai.";
 
 export const Route = createFileRoute("/bots")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => pageHead({ title: TITLE, description: DESCRIPTION, path: "/bots" }),
   component: BotsPage,
 });
 
@@ -31,7 +23,12 @@ function BotsPage() {
 
   return (
     <FolioMain>
-      <SiteHeader light={light} onToggleTheme={() => setLight((v) => !v)} />
+      <SiteHeader
+        light={light}
+        onToggleTheme={() => setLight((v) => !v)}
+        nameAs="p"
+        pageTitle="Public Grok Bots"
+      />
 
       <section className="mt-12 space-y-5 text-[15px] leading-6">
         <p>
