@@ -26,7 +26,7 @@ export const BOTS: Bot[] = [
     name: "Kilo",
     description:
       "Personal fitness and nutrition coach built around daily training, progressive-overload lift tracking, Apple Fitness+ Gym Strength support, meal photo/label logging, supplement audits, and native Apple Health.",
-    href: "https://x.ai/bot/A26SuAqgUsZhJ9CtFmCsA",
+    href: "https://x.ai/bot/FuwEuXvX2HI5n9T6LKUfU",
     tags: ["Fitness", "Nutrition", "Apple Health"],
   },
   {

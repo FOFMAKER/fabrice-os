@@ -215,6 +215,20 @@
       justify-content: center;
     }
   }
+  @media (pointer: fine) {
+    .icon-btn {
+      position: relative;
+    }
+    .icon-btn::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 24px;
+      height: 24px;
+      transform: translate(-50%, -50%);
+    }
+  }
   ::selection {
     background: color-mix(in oklab, var(--action) 30%, transparent);
   }

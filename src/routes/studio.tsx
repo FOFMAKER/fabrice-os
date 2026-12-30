@@ -5,6 +5,7 @@ export const Route = createFileRoute("/studio")({
     throw redirect({
       to: "/",
       hash: "studio",
+      statusCode: 308,
     });
   },
   component: () => null,
