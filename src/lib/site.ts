@@ -1,6 +1,7 @@
 /** Canonical origin for the production site. */
 export const SITE_URL = "https://www.buildwithfabrice.io";
-export const OG_IMAGE_PATH = "/og-image.png";
+/** Public images are cached as immutable: bump `?v=` whenever the file changes. */
+export const OG_IMAGE_PATH = "/og-image.png?v=69431e5c";
 export const OG_IMAGE_URL = `${SITE_URL}${OG_IMAGE_PATH}`;
 
 export const DEFAULT_TITLE = "Fabrice Fidel — Product Designer";

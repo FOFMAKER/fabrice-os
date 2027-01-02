@@ -2,6 +2,48 @@
 @source "../src";
 @import "tw-animate-css";
 
+/* Self-hosted Inter and Geist Mono (SIL OFL 1.1), the same Latin files Google Fonts served. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./assets/fonts/inter-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("./assets/fonts/geist-mono-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Metric-matched fallbacks limit layout shift while the web fonts load. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  size-adjust: 107.53%;
+  ascent-override: 90.09%;
+  descent-override: 22.43%;
+  line-gap-override: 0%;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026;
+}
+@font-face {
+  font-family: "Geist Mono Fallback";
+  src: local("Courier New");
+  size-adjust: 99.98%;
+  ascent-override: 100.52%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026;
+}
+
 @custom-variant dark (&:is(.dark *));
 @custom-variant coarse (@media (pointer: coarse));
 @custom-variant fine (@media (pointer: fine));
@@ -141,8 +183,8 @@
   --color-line: var(--line);
   --color-action: var(--action);
   --color-positive: var(--positive);
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
@@ -252,6 +294,30 @@
   }
 }
 
+/*
+ * 24px minimum tap targets without moving anything. Extra padding grows the
+ * hit box; the underline is repainted where the 1px border used to sit.
+ */
+@property --tap-line {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+@utility tap-link {
+  --tap-x: 0px;
+  --tap-line: color-mix(in oklab, var(--ink) 45%, transparent);
+  border-bottom: 0;
+  padding: 3px var(--tap-x) 5px;
+  background: linear-gradient(var(--tap-line), var(--tap-line)) no-repeat var(--tap-x)
+    calc(100% - 3px) / calc(100% - 2 * var(--tap-x)) 1px;
+  transition:
+    --tap-line 200ms ease,
+    color 200ms ease;
+  &:hover {
+    --tap-line: var(--ink);
+  }
+}
+
 @utility grow-underline {
   position: relative;
   &::after {
@@ -300,6 +366,23 @@
   &:hover {
     color: var(--ink);
     border-color: color-mix(in oklab, var(--ink) 35%, transparent);
+  }
+}
+
+/* Chip buttons get a 25px hit box; ::before paints the original 23px frame. */
+button.chip {
+  position: relative;
+  margin-block: -1px;
+  padding-block: 6px;
+  border-image: linear-gradient(transparent, transparent) 1;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 -1px;
+    border: 1px solid;
+    border-color: inherit;
+    border-radius: inherit;
+    pointer-events: none;
   }
 }
 

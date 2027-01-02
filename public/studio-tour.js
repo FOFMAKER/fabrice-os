@@ -103,14 +103,14 @@ function displayLayer(v){
  }
 }
 
-const shots={Room:'studio-room.webp',Desk:'studio-trackpad.webp',Lounge:'studio-max.webp'}
+const shots={Room:'studio-room.webp?v=009a57d3',Desk:'studio-trackpad.webp?v=a982b7dd',Lounge:'studio-max.webp?v=2bec63db'}
 Object.values(shots).forEach(src=>{let im=new Image();im.src=src})
 // Keep the right speaker anchored to the same wall coordinates during pans.
 const rightSpeaker=document.createElement('div')
 rightSpeaker.setAttribute('aria-hidden','true')
-rightSpeaker.style.cssText='position:absolute;inset:0;pointer-events:none;background:url(studio-room.webp) center/100% 100%;transform:translateX(-.47847%) scaleX(-1);clip-path:inset(51.18% 68.65% 39.51% 27.57% round .2%);filter:hue-rotate(var(--tone,0deg)) brightness(var(--light,1));transition:filter .55s'
+rightSpeaker.style.cssText='position:absolute;inset:0;pointer-events:none;background:url(studio-room.webp?v=009a57d3) center/100% 100%;transform:translateX(-.47847%) scaleX(-1);clip-path:inset(51.18% 68.65% 39.51% 27.57% round .2%);filter:hue-rotate(var(--tone,0deg)) brightness(var(--light,1));transition:filter .55s'
 photo.after(rightSpeaker)
-const icons=['studio-parkr.jpg','studio-tmf.png?v=2']
+const icons=['studio-parkr.webp?v=d89c0709','studio-tmf.webp?v=aef0db75']
 const art=i=>i<2?'<img class="appIcon" src="'+icons[i]+'" alt="">':'<div class="art" style="--pos:100%"></div>'
 projects.forEach(([name],i)=>button('.cards',art(i)+'<span>'+name+'</span>',()=>openPanel('Project',i)))
 function action(name,fn){return button('#info',name,fn)}
@@ -196,7 +196,7 @@ $('#mixToggle').onclick=()=>{let el=$('#mixer');el.hidden=!el.hidden;$('#mixTogg
 $('#brightness').oninput=e=>document.body.style.setProperty('--light',e.target.value/100)
 // Project a panoramic photograph onto the inside of a cylinder.
 // Horizontal viewer movement is limited to keep the photograph in proportion.
-const panorama=new Image();panorama.src='studio-pano.webp'
+const panorama=new Image();panorama.src='studio-pano.webp?v=27699e04'
 let gl=canvas.getContext('webgl',{alpha:false,antialias:false}),program,ready=false
 function textureReady(){
 // Mirror the cabinet across the back wall before panoramic projection.

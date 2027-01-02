@@ -33,7 +33,7 @@ function BotsPage() {
       <section className="mt-12 space-y-5 text-[15px] leading-6">
         <p>
           Public Grok Bots I build in the open, from{" "}
-          <a href={X_PROFILE} target="_blank" rel="noreferrer" className="link-underline">
+          <a href={X_PROFILE} target="_blank" rel="noreferrer" className="link-underline tap-link">
             @{X_HANDLE}
           </a>
           .

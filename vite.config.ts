@@ -30,16 +30,7 @@ export default defineConfig({
       "/studio-art.webp": {
         headers: { "cache-control": "public, max-age=31536000, immutable" },
       },
-      "/studio-couch.webp": {
-        headers: { "cache-control": "public, max-age=31536000, immutable" },
-      },
-      "/studio-desk.webp": {
-        headers: { "cache-control": "public, max-age=31536000, immutable" },
-      },
       "/studio-listening.js": {
-        headers: { "cache-control": "public, max-age=31536000, immutable" },
-      },
-      "/studio-lounge.webp": {
         headers: { "cache-control": "public, max-age=31536000, immutable" },
       },
       "/studio-max.webp": {
@@ -48,13 +39,13 @@ export default defineConfig({
       "/studio-pano.webp": {
         headers: { "cache-control": "public, max-age=31536000, immutable" },
       },
-      "/studio-parkr.jpg": {
+      "/studio-parkr.webp": {
         headers: { "cache-control": "public, max-age=31536000, immutable" },
       },
       "/studio-room.webp": {
         headers: { "cache-control": "public, max-age=31536000, immutable" },
       },
-      "/studio-tmf.png": {
+      "/studio-tmf.webp": {
         headers: { "cache-control": "public, max-age=31536000, immutable" },
       },
       "/studio-tour.js": {

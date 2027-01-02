@@ -44,9 +44,29 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+// TanStack Router strips trailing slashes with a 307; make these permanent.
+const PERMANENT_REDIRECTS: Record<string, [path: string, hash: string]> = {
+  "/bots/": ["/bots", ""],
+  "/studio/": ["/", "#studio"],
+};
+
+function permanentRedirect(request: Request): Response | undefined {
+  const url = new URL(request.url);
+  const target = Object.hasOwn(PERMANENT_REDIRECTS, url.pathname)
+    ? PERMANENT_REDIRECTS[url.pathname]
+    : undefined;
+  if (!target) return undefined;
+  return new Response(null, {
+    status: 308,
+    headers: { location: `${target[0]}${url.search}${target[1]}` },
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const redirect = permanentRedirect(request);
+      if (redirect) return redirect;
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
