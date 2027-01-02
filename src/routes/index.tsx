@@ -276,7 +276,7 @@ function Index() {
               href={X_PROFILE}
               target="_blank"
               rel="noreferrer"
-              className="link-underline tap-link -mx-2 [--tap-x:8px]"
+              className="link-underline tap-link relative -mx-2 [--tap-x:8px]"
             >
               X
             </a>{" "}
