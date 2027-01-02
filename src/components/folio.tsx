@@ -80,7 +80,7 @@ export function SiteHeader({
         </Link>
         <div className="min-w-0">
           {pageTitle ? <h1 className="sr-only">{pageTitle}</h1> : null}
-          <Link to="/" className="inline-block text-ink no-underline">
+          <Link to="/" className="-my-0.5 inline-block py-0.5 text-ink no-underline">
             <AnimatedName text="Fabrice Fidel" as={nameAs} />
           </Link>
           <p className="mt-1.5 text-[13px] leading-[18px] text-muted-ink">

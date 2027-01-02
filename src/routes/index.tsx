@@ -66,7 +66,7 @@ function AppStoreBadge({ href }: { href: string }) {
       aria-label="Download on the App Store"
     >
       <img
-        src="/badges/download-on-the-app-store.svg"
+        src="/badges/download-on-the-app-store.svg?v=a26fc5b3"
         alt="Download on the App Store"
         width={120}
         height={40}
@@ -257,26 +257,31 @@ function Index() {
           </p>
           <p className="text-muted-ink">
             I recently shipped{" "}
-            <a href="#product" className="link-underline">
+            <a href="#product" className="link-underline tap-link">
               Park'r
             </a>
             . I'm currently building{" "}
-            <a href="#thats-my-fit" className="link-underline">
+            <a href="#thats-my-fit" className="link-underline tap-link">
               That's My Fit
             </a>{" "}
             and public{" "}
-            <Link to="/bots" className="link-underline">
+            <Link to="/bots" className="link-underline tap-link">
               Grok Bots
             </Link>
             . Always curious, always refining, always building.
           </p>
           <p className="text-muted-ink">
             Say hi on{" "}
-            <a href={X_PROFILE} target="_blank" rel="noreferrer" className="link-underline">
+            <a
+              href={X_PROFILE}
+              target="_blank"
+              rel="noreferrer"
+              className="link-underline tap-link -mx-2 [--tap-x:8px]"
+            >
               X
             </a>{" "}
             or{" "}
-            <a href="mailto:febreazy@gmail.com" className="link-underline">
+            <a href="mailto:febreazy@gmail.com" className="link-underline tap-link">
               email
             </a>
             .
@@ -374,7 +379,7 @@ function Index() {
                   href={site.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="link-underline font-mono text-[12px]"
+                  className="link-underline tap-link -my-[3px] font-mono text-[12px]"
                 >
                   live ↗
                 </a>
@@ -394,7 +399,7 @@ function Index() {
                 href={PARKR.href}
                 target="_blank"
                 rel="noreferrer"
-                className="link-underline font-mono text-[12px]"
+                className="link-underline tap-link -my-[3px] font-mono text-[12px]"
               >
                 live ↗
               </a>
@@ -473,7 +478,7 @@ function Index() {
                 href={SNEEKAPEEK.href}
                 target="_blank"
                 rel="noreferrer"
-                className="link-underline font-mono text-[12px]"
+                className="link-underline tap-link -my-[3px] font-mono text-[12px]"
               >
                 live ↗
               </a>

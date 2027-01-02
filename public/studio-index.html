@@ -5,11 +5,11 @@
 <meta property=og:description content="An interactive listening room by Fabrice Fidel. Look around in 360°, explore views, and listen to music.">
 <meta property=og:type content="website">
 <meta property=og:url content="https://www.buildwithfabrice.io/studio-index.html">
-<meta property=og:image content="https://www.buildwithfabrice.io/og-image.png">
+<meta property=og:image content="https://www.buildwithfabrice.io/og-image.png?v=69431e5c">
 <meta name=twitter:card content="summary_large_image">
 <meta name=twitter:title content="Studio 01 · Interactive Listening Room">
 <meta name=twitter:description content="An interactive listening room by Fabrice Fidel. Look around in 360°, explore views, and listen to music.">
-<meta name=twitter:image content="https://www.buildwithfabrice.io/og-image.png">
+<meta name=twitter:image content="https://www.buildwithfabrice.io/og-image.png?v=69431e5c">
 <script>if(window!==window.parent||new URLSearchParams(location.search).has('embed'))document.documentElement.dataset.embed=''</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#071025;color:white;font:14px Arial,sans-serif;overflow:hidden}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 15px;border-radius:30px;transition:.25s}button:hover{background:#ffffff25}svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
@@ -44,7 +44,7 @@ aside>*{width:100%}h2,label{display:flex;align-items:center;justify-content:spac
 #glow{position:absolute;transform:translate(-50%,-50%);width:42%;height:27%;mix-blend-mode:screen;background:radial-gradient(ellipse,#ffe0ac 5%,#ff814c99 32%,transparent 69%);pointer-events:none;opacity:.15}
 #screen{position:absolute;left:29.84%;top:29.62%;width:40.32%;height:40.18%;border-radius:0.4%;background:radial-gradient(ellipse at 82% 130%,#fb936d 0%,transparent 58%),linear-gradient(135deg,#151444,#5865bb);container-type:inline-size;cursor:default;box-shadow:0 0 60px #777dff35}
 #desktop{padding:4cqw 5cqw;font-size:2.4cqw}#desktop h1{font:500 5.4cqw Arial;margin:4.4cqw 0 3.4cqw;letter-spacing:-.19cqw}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5%}.cards button{width:100%;padding:0;flex-direction:column;background:#0e142a77;align-items:stretch;text-align:left;overflow:hidden;gap:0;border-radius:1.8cqw;min-height:0;font-size:2.9cqw;box-shadow:0 2px 9px #17205942}.cards button:hover{transform:translateY(-3px)}.cards span{padding:2cqw}.art{background:url(studio-art.webp) var(--pos) center/300% auto;aspect-ratio:1.54}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5%}.cards button{width:100%;padding:0;flex-direction:column;background:#0e142a77;align-items:stretch;text-align:left;overflow:hidden;gap:0;border-radius:1.8cqw;min-height:0;font-size:2.9cqw;box-shadow:0 2px 9px #17205942}.cards button:hover{transform:translateY(-3px)}.cards span{padding:2cqw}.art{background:url(studio-art.webp?v=4361a4e1) var(--pos) center/300% auto;aspect-ratio:1.54}
 #screen small{font-size:2.4cqw}#scene,.pin{user-select:none}#screen button:focus-visible{outline:3px solid white}
 #bg{position:absolute;inset:-50px;background:center/cover;filter:blur(26px) brightness(.42)}
 .pin span{z-index:2}.pin{z-index:1}.pin:hover{z-index:3}
@@ -82,7 +82,7 @@ html[data-embed] header strong a[href="/"]{display:none!important}
 @media(max-width:355px){#zoom{flex-direction:column;right:2%}}
 </style>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs><filter id="detail" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feConvolveMatrix order="3" kernelMatrix="0 -0.14 0 -0.14 1.56 -0.14 0 -0.14 0" preserveAlpha="true" edgeMode="duplicate"/></filter></defs></svg>
-<main><div id=bg></div><div id=scene><img src=studio-room.webp id=photo alt="Ice-blue studio with an Apple display and glowing circular ceiling"><div id=glow></div><div id=screen hidden><div id=desktop><small>STUDIO 01　 /　 FABRICE</small><h1>My projects</h1><div class=cards></div></div></div></div>
+<main><div id=bg></div><div id=scene><img src=studio-room.webp?v=009a57d3 id=photo alt="Ice-blue studio with an Apple display and glowing circular ceiling"><div id=glow></div><div id=screen hidden><div id=desktop><small>STUDIO 01　 /　 FABRICE</small><h1>My projects</h1><div class=cards></div></div></div></div>
 <canvas hidden aria-label="360 degree studio panorama"></canvas><div id=markers></div></main>
 <header><strong><a href="/" target="_top" aria-label="Return to portfolio" style="color:white;text-decoration:none;font-size:22px">‹</a><svg viewBox="0 0 32 32"><path d="M2 13v6m5-11v16M12 3v26m5-19v12m5-16v20m5-15v10m4-7v4"/></svg>STUDIO 01</strong><button id=bulb class=glass aria-label="Lighting"></button><button class=glass id=sound></button><button class=glass id=full aria-label="Full screen"></button></header>
 <div id=turn hidden class=glass></div><div id=walk hidden></div>
@@ -103,4 +103,4 @@ const icon=n=>'<svg aria-hidden=true viewBox="0 0 24 24"><path d="'+paths[n]+'"/
 function button(parent,html,fn){let el=document.createElement('button');el.innerHTML=html;el.onclick=fn;$(parent).append(el);return el}
 let bus,analyser
 paths.push('M2 12a10 5 0 1 1 4 4l-4-4m0 0v5m0-5h5','M3 4h18v13H3ZM12 17v4m-5 0h10','M4 12V7q0-3 3-3h10q3 0 3 3v5M5 14h14M2 12q2-3 4 0v2m12 0v-2q2-3 4 0v6H2v-6m3 6v2m14-2v2','M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z')
-</script><script src="studio-listening.js?v=ios1"></script><script src="studio-tour.js?v=about-home2"></script></html>
+</script><script src="studio-listening.js?v=ios1"></script><script src="studio-tour.js?v=00cf2a1b"></script></html>

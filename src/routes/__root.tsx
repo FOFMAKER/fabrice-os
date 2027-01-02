@@ -10,6 +10,8 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import interFont from "../assets/fonts/inter-latin.woff2?url";
+import geistMonoFont from "../assets/fonts/geist-mono-latin.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, JSON_LD, OG_IMAGE_URL } from "../lib/site";
 
@@ -114,13 +116,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         ...seo.meta,
       ],
       links: [
+        ...[interFont, geistMonoFont].map((href) => ({
+          rel: "preload",
+          href,
+          as: "font",
+          type: "font/woff2",
+          crossOrigin: "anonymous" as const,
+        })),
         { rel: "stylesheet", href: appCss },
-        { rel: "preconnect", href: "https://fonts.googleapis.com" },
-        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-        {
-          rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap",
-        },
         { rel: "icon", href: "/favicon.ico", sizes: "any" },
         { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
         { rel: "icon", href: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
