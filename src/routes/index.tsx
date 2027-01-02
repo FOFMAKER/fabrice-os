@@ -605,7 +605,6 @@ function Index() {
               className="flex flex-col gap-0.5 text-muted-ink sm:flex-row sm:items-baseline sm:gap-4"
             >
               <span className="text-[15px] leading-6 sm:flex-1">{n}</span>
-              <span className="font-mono text-[12px] sm:shrink-0">draft</span>
             </li>
           ))}
         </ul>
@@ -626,7 +625,6 @@ function Index() {
                 className={`chip ${chapter === c.id ? "border-ink/40 text-ink" : ""}`}
               >
                 {c.title}
-                {!c.done && <span className="ml-1.5 text-muted-ink">·draft</span>}
               </button>
             ))}
           </div>

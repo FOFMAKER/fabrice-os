@@ -107,17 +107,17 @@ export const CLIENT_WORK = [
 export const INDEPENDENT_LINE =
   "Products I designed and built independently, separate from professional employment.";
 
-/** Name-only entries. No dates, statuses, features, or links exist in this repo. */
+/** Entries known only by name. No dates, statuses, features, or links exist in this repo. */
 export const NAMED_INDEPENDENT = [
   {
     id: "sphere",
     name: "Sphere Score Board App",
-    line: "Score board app.",
+    line: "A score board app for keeping track of the score. I designed and built Sphere independently, separate from my professional work.",
   },
   {
     id: "maas",
     name: "MaaS Device Inventory Management",
-    line: "Device inventory management.",
+    line: "A product for managing device inventory. I designed and built MaaS on my own, outside my professional work.",
   },
 ] as const;
 
