@@ -4,6 +4,7 @@ import { Github, Mail, ArrowDownToLine, Volume2, VolumeX, SquareTerminal } from 
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { FolioMain, SectionLabel, SiteHeader } from "@/components/folio";
+import { StudioRoom } from "@/components/studio-room/StudioRoom";
 import { useFolioTheme } from "@/hooks/use-folio-theme";
 import { X_PROFILE } from "@/lib/bots";
 import { pageHead } from "@/lib/site";
@@ -218,7 +219,6 @@ function Index() {
     setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 60);
   };
 
-  const mailRef = useRef<HTMLAnchorElement>(null);
   const currentChapter = BOOK.find((c) => c.id === chapter) ?? BOOK[0]!;
 
   return (
@@ -662,8 +662,8 @@ function Index() {
           </p>
         </div>
 
-        <footer id="footer" className="dotted-rule mt-20 pt-6 pb-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <footer id="footer" className="mt-20 overflow-x-clip">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <span className="min-w-0 font-mono text-[12px] text-muted-ink">
               {stamp.footer || "—"}
             </span>
@@ -677,12 +677,7 @@ function Index() {
               >
                 <Github size={14} />
               </a>
-              <a
-                href="mailto:febreazy@gmail.com"
-                aria-label="Email"
-                className="icon-btn"
-                ref={mailRef}
-              >
+              <a href="mailto:febreazy@gmail.com" aria-label="Email" className="icon-btn">
                 <Mail size={14} />
               </a>
               {RESUME_HREF && (
@@ -692,6 +687,7 @@ function Index() {
               )}
             </div>
           </div>
+          <StudioRoom muted={muted} />
         </footer>
 
         <Command.Dialog
